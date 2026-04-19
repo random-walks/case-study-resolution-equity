@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "cache_key": "e27783325ceaaa0b44dd96678249add1eb6cd431207f187e0ffa8bdfd9cae339",
+  "notebook": "notebooks/03_equity_and_inequality.py",
+  "cell_id": "03_equity_and_inequality:1",
+  "cell_name": "joined_panel",
+  "source_hash": "96af241bdee804d75417222f2aa90928e9fc79f9a1248cd37f8861c48acc0b11",
+  "dep_keys": [],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:51:48.684616Z",
+  "duration_ms": 317,
+  "status": "ok",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "6597410bee9f57c994cbb09fb7c45c7e0443239f2940a61fcd072112d113767f"
+    }
+  ],
+  "artifacts": []
+}

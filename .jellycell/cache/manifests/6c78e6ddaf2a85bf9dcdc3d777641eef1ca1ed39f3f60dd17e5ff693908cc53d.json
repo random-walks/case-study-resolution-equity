@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "cache_key": "6c78e6ddaf2a85bf9dcdc3d777641eef1ca1ed39f3f60dd17e5ff693908cc53d",
+  "notebook": "notebooks/04_spatial_analysis.py",
+  "cell_id": "04_spatial_analysis:4",
+  "cell_name": "lisa_clusters",
+  "source_hash": "0547c7fb490b0d273a02e79a8180881db7af894379a4cb08ccf45342a27c2e99",
+  "dep_keys": [
+    "8f30aade279ae4fdf7021711d544db0502a73bf2457c5503a12a25ce59d2766f"
+  ],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:53:20.437897Z",
+  "duration_ms": 179,
+  "status": "error",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "8a28c939a24f2685406a4af04fa20c185e5f19fbc99c538ca416b4e75c123ce5"
+    },
+    {
+      "type": "stream",
+      "name": "stderr",
+      "blob": "c9de3d29b0d3d44392f1fd64f3daae22a90ac80c8f302d8af6dde06fefa8f800"
+    },
+    {
+      "type": "error",
+      "ename": "AttributeError",
+      "evalue": "'LISAResult' object has no attribute 'quadrants'",
+      "traceback": [
+        "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+        "\u001b[31mAttributeError\u001b[39m                            Traceback (most recent call last)",
+        "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[1]\u001b[39m\u001b[32m, line 48\u001b[39m\n\u001b[32m     44\u001b[39m     weights[ai] = row\n\u001b[32m     45\u001b[39m \n\u001b[32m     46\u001b[39m local = local_morans_i(values=values, weights=weights)\n\u001b[32m     47\u001b[39m quad_counts = {\u001b[33m\"HH\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"LL\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"HL\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"LH\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"ns\"\u001b[39m: \u001b[32m0\u001b[39m}\n\u001b[32m---> \u001b[39m\u001b[32m48\u001b[39m \u001b[38;5;28;01mfor\u001b[39;00m uid, q \u001b[38;5;28;01min\u001b[39;00m local.quadrants.items():\n\u001b[32m     49\u001b[39m     \u001b[38;5;28;01mif\u001b[39;00m local.p_values.get(uid, \u001b[32m1.0\u001b[39m) < \u001b[32m0.05\u001b[39m:\n\u001b[32m     50\u001b[39m         quad_counts[q] = quad_counts.get(q, \u001b[32m0\u001b[39m) + \u001b[32m1\u001b[39m\n\u001b[32m     51\u001b[39m     \u001b[38;5;28;01melse\u001b[39;00m:\n",
+        "\u001b[31mAttributeError\u001b[39m: 'LISAResult' object has no attribute 'quadrants'"
+      ]
+    }
+  ],
+  "artifacts": []
+}

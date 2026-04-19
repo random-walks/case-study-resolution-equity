@@ -1,0 +1,8 @@
+{
+  "citywide_median_days": 14.0,
+  "n_districts": 60,
+  "max_egf": 1.5,
+  "min_egf": 0.429,
+  "slowest_district": "BROOKLYN 12",
+  "fastest_district": "MANHATTAN 01"
+}

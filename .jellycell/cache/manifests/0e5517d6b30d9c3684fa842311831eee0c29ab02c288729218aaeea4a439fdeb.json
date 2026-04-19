@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "cache_key": "0e5517d6b30d9c3684fa842311831eee0c29ab02c288729218aaeea4a439fdeb",
+  "notebook": "notebooks/01_load_and_explore.py",
+  "cell_id": "01_load_and_explore:3",
+  "cell_name": "top_districts",
+  "source_hash": "5cccbd0a83eaef76b13dac33721e63f107c29aef6d88c189d26594e36a8f2ae1",
+  "dep_keys": [
+    "437a51079c7e542ad1771a940e376d456c39cbc01ae82645011e38295e670517"
+  ],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:51:43.712921Z",
+  "duration_ms": 13,
+  "status": "ok",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "240feae61c3a6485f79db8ce2158440fc56fcd100a2efb096a159fc4089ab334"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/top_10_districts.parquet",
+      "sha256": "71547e29229a18d21b626aa6673ff9d5bce4affc6c0e2ebb546ec2b52641801f",
+      "size": 2407,
+      "mime": null,
+      "caption": "Top 10 districts by total complaint volume (24 months)",
+      "notes": null,
+      "tags": []
+    }
+  ]
+}

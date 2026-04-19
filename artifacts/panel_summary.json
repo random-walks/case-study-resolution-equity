@@ -1,0 +1,12 @@
+{
+  "n_units": 60,
+  "n_periods": 24,
+  "n_observations": 1440,
+  "period_start": "2023-01",
+  "period_end": "2024-12",
+  "total_complaints": 102198,
+  "mean_complaints_per_district_month": 71.0,
+  "median_resolution_days": 14.0,
+  "mean_resolution_rate": 0.994,
+  "demographics_units_matched": 51
+}

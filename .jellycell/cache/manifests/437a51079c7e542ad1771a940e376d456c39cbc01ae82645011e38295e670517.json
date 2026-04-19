@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "cache_key": "437a51079c7e542ad1771a940e376d456c39cbc01ae82645011e38295e670517",
+  "notebook": "notebooks/01_load_and_explore.py",
+  "cell_id": "01_load_and_explore:1",
+  "cell_name": "panel",
+  "source_hash": "98dbd928399ca66a34dae3002eb277d2aaaab54afc7673867ba1c22093f55ab6",
+  "dep_keys": [],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:51:43.676489Z",
+  "duration_ms": 578,
+  "status": "ok",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "bae738571c5a7988bd367a4abc2dd1c58b5a2dc659851cbc10b00752a467aae2"
+    }
+  ],
+  "artifacts": []
+}

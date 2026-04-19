@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "cache_key": "f27d3fcdf1e56249b4dbdd48c142c8ccfe8f63632b4120de6d985de45643e96f",
+  "notebook": "notebooks/04_spatial_analysis.py",
+  "cell_id": "04_spatial_analysis:4",
+  "cell_name": "lisa_clusters",
+  "source_hash": "b9caaf700bda8fa16753a7018fc44a6e7109fd10a2a6bfcc81d1b1f4cc2eadc4",
+  "dep_keys": [
+    "8f30aade279ae4fdf7021711d544db0502a73bf2457c5503a12a25ce59d2766f"
+  ],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:53:36.454900Z",
+  "duration_ms": 1026,
+  "status": "error",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "e647b732327980020f90cb7c2a8f5789072b936597bdee564aa16f6d39f9f4b2"
+    },
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "f97ce978d628cfd149a6bb55caf7582d3980733d65a15d0d6706d7490887f11e"
+    },
+    {
+      "type": "stream",
+      "name": "stderr",
+      "blob": "c9de3d29b0d3d44392f1fd64f3daae22a90ac80c8f302d8af6dde06fefa8f800"
+    },
+    {
+      "type": "error",
+      "ename": "AttributeError",
+      "evalue": "'tuple' object has no attribute 'get'",
+      "traceback": [
+        "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+        "\u001b[31mAttributeError\u001b[39m                            Traceback (most recent call last)",
+        "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[1]\u001b[39m\u001b[32m, line 49\u001b[39m\n\u001b[32m     45\u001b[39m \n\u001b[32m     46\u001b[39m local = local_morans_i(values=values, weights=weights)\n\u001b[32m     47\u001b[39m quad_counts = {\u001b[33m\"HH\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"LL\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"HL\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"LH\"\u001b[39m: \u001b[32m0\u001b[39m, \u001b[33m\"ns\"\u001b[39m: \u001b[32m0\u001b[39m}\n\u001b[32m     48\u001b[39m \u001b[38;5;28;01mfor\u001b[39;00m uid, label \u001b[38;5;28;01min\u001b[39;00m zip(local.unit_ids, local.cluster_labels):\n\u001b[32m---> \u001b[39m\u001b[32m49\u001b[39m     \u001b[38;5;28;01mif\u001b[39;00m local.p_values.get(uid, \u001b[32m1.0\u001b[39m) < \u001b[32m0.05\u001b[39m:\n\u001b[32m     50\u001b[39m         quad_counts[label] = quad_counts.get(label, \u001b[32m0\u001b[39m) + \u001b[32m1\u001b[39m\n\u001b[32m     51\u001b[39m     \u001b[38;5;28;01melse\u001b[39;00m:\n\u001b[32m     52\u001b[39m         quad_counts[\u001b[33m\"ns\"\u001b[39m] += \u001b[32m1\u001b[39m\n",
+        "\u001b[31mAttributeError\u001b[39m: 'tuple' object has no attribute 'get'"
+      ]
+    }
+  ],
+  "artifacts": []
+}

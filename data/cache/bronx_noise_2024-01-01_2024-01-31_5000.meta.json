@@ -1,0 +1,12 @@
+{
+  "record_count": 348,
+  "sha256": "1c4d02edbb2d2e0589f26a410da6a069d35659dc288e6fd42e20753a4fe0b52f",
+  "fetched_at": "2026-04-19T07:44:03.727202+00:00",
+  "start_date": "2024-01-01",
+  "end_date": "2024-01-31",
+  "borough": "BRONX",
+  "complaint_types": [
+    "Noise"
+  ],
+  "page_size": 5000
+}

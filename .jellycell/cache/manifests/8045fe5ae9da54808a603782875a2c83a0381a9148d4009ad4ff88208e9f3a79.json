@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "cache_key": "8045fe5ae9da54808a603782875a2c83a0381a9148d4009ad4ff88208e9f3a79",
+  "notebook": "notebooks/05_findings_and_synthesis.py",
+  "cell_id": "05_findings_and_synthesis:1",
+  "cell_name": "panel",
+  "source_hash": "bb7dc8f5ca2d95cdb8eda45d5cbb3fd1a2ea7c04fb4655ebd7255163db4408d0",
+  "dep_keys": [],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:51:52.649219Z",
+  "duration_ms": 306,
+  "status": "ok",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "b54caf73ae5023cd9fca3d1c12e05ed6867f91ae24ae8d0850fc91a46acdd124"
+    }
+  ],
+  "artifacts": []
+}

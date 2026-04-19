@@ -1,0 +1,12 @@
+{
+  "record_count": 85,
+  "sha256": "a78951c0132c7c5bc4e07f2cbcfb3730cb97dc46eb791c98e12d6d345bd0af24",
+  "fetched_at": "2026-04-19T07:44:06.641671+00:00",
+  "start_date": "2024-01-01",
+  "end_date": "2024-01-31",
+  "borough": "STATEN ISLAND",
+  "complaint_types": [
+    "Noise"
+  ],
+  "page_size": 5000
+}

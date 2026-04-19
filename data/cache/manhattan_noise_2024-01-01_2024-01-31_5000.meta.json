@@ -1,0 +1,12 @@
+{
+  "record_count": 1831,
+  "sha256": "29c9227ab878f8a0ed9cf2ad4252e34656cded768ec9ad54b685391989033485",
+  "fetched_at": "2026-04-19T07:44:05.564350+00:00",
+  "start_date": "2024-01-01",
+  "end_date": "2024-01-31",
+  "borough": "MANHATTAN",
+  "complaint_types": [
+    "Noise"
+  ],
+  "page_size": 5000
+}

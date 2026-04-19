@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "cache_key": "8d930869cff14e2641c32f3235c4aa187ace9d11e3c552cd78c713dd81b73b88",
+  "notebook": "notebooks/02_temporal_analysis.py",
+  "cell_id": "02_temporal_analysis:4",
+  "cell_name": "anomalies",
+  "source_hash": "860c4cfdf3d35686635a01b4be191e189539e263fefe32271f3565a6befa113d",
+  "dep_keys": [
+    "1d134910290714386ef431a7696b265f6d57be9fc8ac04a9007b0fbd116e0c98"
+  ],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:51:46.688228Z",
+  "duration_ms": 11,
+  "status": "ok",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "19f787908ce2107f09ba73449ae3ae26489cac73a5e28295c0efd61dfe984f70"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/anomalies.json",
+      "sha256": "11a8328affe551624c61dca12b527a053be07c094a4ea2318c00f83ca370c106",
+      "size": 115,
+      "mime": null,
+      "caption": "STL anomaly detection — 0 flagged at |z|>2σ",
+      "notes": null,
+      "tags": []
+    }
+  ]
+}

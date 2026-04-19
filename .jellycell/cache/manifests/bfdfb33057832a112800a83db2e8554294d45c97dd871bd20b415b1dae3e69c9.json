@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "cache_key": "bfdfb33057832a112800a83db2e8554294d45c97dd871bd20b415b1dae3e69c9",
+  "notebook": "notebooks/03_equity_and_inequality.py",
+  "cell_id": "03_equity_and_inequality:4",
+  "cell_name": "oaxaca_blinder",
+  "source_hash": "fd128d02f33f8fb22d8276697c000474ee2b3d9e2f82a9451c35aa54c96c487c",
+  "dep_keys": [
+    "e27783325ceaaa0b44dd96678249add1eb6cd431207f187e0ffa8bdfd9cae339"
+  ],
+  "env_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "executed_at": "2026-04-19T07:51:49.297826Z",
+  "duration_ms": 27,
+  "status": "ok",
+  "outputs": [
+    {
+      "type": "stream",
+      "name": "stdout",
+      "blob": "abb5a6780e76e163a2edc3e9e2f15e282e6648db4755852ff0ebbc999eb10cef"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/oaxaca_blinder.json",
+      "sha256": "37657574130b18c30ba043605c907146f7137e02daf8c59e5bdcd42775e8590a",
+      "size": 258,
+      "mime": null,
+      "caption": "Oaxaca-Blinder: low-income vs high-income districts",
+      "notes": null,
+      "tags": []
+    }
+  ]
+}
