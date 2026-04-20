@@ -1,0 +1,26 @@
+[
+  {
+    "band_km": 1.0,
+    "mean_neighbors": 0.32,
+    "morans_i": 0.2449,
+    "expected_I": -0.0149,
+    "z": 0.919,
+    "p_perm_999": 0.1271
+  },
+  {
+    "band_km": 2.0,
+    "mean_neighbors": 0.85,
+    "morans_i": 0.056,
+    "expected_I": -0.0149,
+    "z": 0.335,
+    "p_perm_999": 0.4985
+  },
+  {
+    "band_km": 5.0,
+    "mean_neighbors": 5.79,
+    "morans_i": 0.0258,
+    "expected_I": -0.0149,
+    "z": 0.545,
+    "p_perm_999": 0.5415
+  }
+]
