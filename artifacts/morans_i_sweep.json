@@ -1,26 +1,26 @@
 [
   {
     "band_km": 1.0,
-    "mean_neighbors": 0.32,
-    "morans_i": 0.2449,
-    "expected_I": -0.0149,
-    "z": 0.919,
-    "p_perm_999": 0.1271
+    "mean_neighbors": 0.0,
+    "morans_i": NaN,
+    "expected_I": -0.0172,
+    "z": NaN,
+    "p_perm_999": 0.0
   },
   {
     "band_km": 2.0,
-    "mean_neighbors": 0.85,
-    "morans_i": 0.056,
-    "expected_I": -0.0149,
-    "z": 0.335,
-    "p_perm_999": 0.4985
+    "mean_neighbors": 0.44,
+    "morans_i": 0.1851,
+    "expected_I": -0.0172,
+    "z": 0.874,
+    "p_perm_999": 0.2062
   },
   {
     "band_km": 5.0,
-    "mean_neighbors": 5.79,
-    "morans_i": 0.0258,
-    "expected_I": -0.0149,
-    "z": 0.545,
-    "p_perm_999": 0.5415
+    "mean_neighbors": 5.9,
+    "morans_i": 0.1465,
+    "expected_I": -0.0172,
+    "z": 2.137,
+    "p_perm_999": 0.03
   }
 ]

@@ -1,14 +1,9 @@
 {
   "band_km": 2.0,
-  "n_cb": 68,
+  "n_cb": 59,
   "label_counts": {
-    "ns": 65,
-    "HH": 2,
-    "LH": 1
+    "ns": 59
   },
-  "HH_boroughs": {
-    "BROOKLYN": 1,
-    "MANHATTAN": 1
-  },
+  "HH_boroughs": {},
   "LL_boroughs": {}
 }

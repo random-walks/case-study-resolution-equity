@@ -82,3 +82,84 @@ Disable via `[journal] enabled = false` in `jellycell.toml`.
 ## 2026-04-20T16:47:23+00:00 — `notebooks/05_findings.py`
 
 > **Status:** ok · 0 ran · 3 cached · 0 errored · 756ms
+
+## 2026-04-20T23:49:04+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 0 ran · 5 cached · 0 errored · 702ms
+
+## 2026-04-20T23:49:05+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 0 ran · 5 cached · 0 errored · 697ms
+
+## 2026-04-20T23:49:06+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 0 ran · 7 cached · 0 errored · 700ms
+
+## 2026-04-20T23:49:07+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 0 ran · 6 cached · 0 errored · 700ms
+
+## 2026-04-20T23:49:08+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 0 ran · 3 cached · 0 errored · 698ms
+
+## 2026-04-20T23:54:49+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 0 ran · 5 cached · 0 errored · 704ms
+
+## 2026-04-20T23:54:50+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 0 ran · 5 cached · 0 errored · 701ms
+
+## 2026-04-20T23:54:51+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 0 ran · 7 cached · 0 errored · 702ms
+
+## 2026-04-20T23:54:53+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 3 ran · 3 cached · 0 errored · 1292ms
+
+**Artifacts:**
+- `artifacts/centroids_summary.json` (229 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (3.8 KB)
+- `artifacts/morans_i_sweep.json` (410 B) — Moran's I sensitivity across three distance bands (999 permutation reps)
+- `artifacts/lisa.parquet` (5.0 KB)
+- `artifacts/lisa_summary.json` (97 B) — Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns
+
+## 2026-04-20T23:54:54+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 0 ran · 3 cached · 0 errored · 708ms
+
+## 2026-04-20T23:56:49+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 3 ran · 2 cached · 0 errored · 1629ms
+
+**Artifacts:**
+- `artifacts/raw_records_summary.json` (197 B) — Loaded 121,717 NYC 311 noise-complaint records (days 1-3 of each month, 2020-2024)
+- `artifacts/clean_records.parquet` (4.6 MB)
+- `artifacts/clean_records_summary.json` (183 B) — Resolved-complaint subsample with derived resolution_hours; bounded (0, 365d]
+- `artifacts/panel.parquet` (78.0 KB)
+- `artifacts/panel_summary.json` (141 B) — Community-board × month panel: 3,496 cells across 60 months
+
+## 2026-04-20T23:56:50+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 0 ran · 5 cached · 0 errored · 701ms
+
+## 2026-04-20T23:56:51+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 0 ran · 7 cached · 0 errored · 705ms
+
+## 2026-04-20T23:56:53+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 3 ran · 3 cached · 0 errored · 1156ms
+
+**Artifacts:**
+- `artifacts/centroids_summary.json` (288 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.1 KB)
+- `artifacts/morans_i_sweep.json` (437 B) — Moran's I sensitivity across three distance bands (999 permutation reps)
+- `artifacts/lisa.parquet` (9.0 KB)
+- `artifacts/lisa_summary.json` (114 B) — Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns
+
+## 2026-04-20T23:56:54+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 0 ran · 3 cached · 0 errored · 755ms

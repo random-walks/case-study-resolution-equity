@@ -1,12 +1,13 @@
 {
-  "n_cb_geocoded": 68,
-  "method": "Hash-deterministic placement within borough bounding boxes",
+  "n_cb_geocoded": 59,
+  "n_unmatched": 9,
+  "method": "nyc_geo_toolkit.centroids_from_boundaries(layer='community_district', representative=True)",
   "lon_range": [
-    -74.22624161,
-    -73.73232683
+    -74.19335928887692,
+    -73.73659077107428
   ],
   "lat_range": [
-    40.4931992,
-    40.9103027
+    40.53814974976295,
+    40.891925570855705
   ]
 }

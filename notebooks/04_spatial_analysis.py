@@ -19,11 +19,10 @@
 #    2 km-band weights — the middle specification.
 #
 # Engine: `factor_factory.engines.spatial` (Moran's I via pysal
-# under the hood). Community-board centroids are approximated from
-# the borough-level demographic file plus a hand-curated offset
-# lookup (data/cb_centroids.csv); fidelity is sufficient for
-# equity-gap sensitivity analysis, though a production study would
-# swap in exact CB polygon centroids via `nyc-geo-toolkit`.
+# under the hood). Community-board centroids come from
+# `nyc_geo_toolkit.centroids_from_boundaries(..., representative=True)` —
+# guaranteed-inside-polygon points, suitable for non-convex CBs along
+# Brooklyn / Queens shorelines.
 
 # %% tags=["jc.load", "name=panel_sp", "deps=panel_df"]
 import jellycell.api as jc
@@ -63,51 +62,56 @@ jc.save(
 import jellycell.api as jc
 import numpy as np
 import pandas as pd
+from nyc_geo_toolkit import (
+    boundaries_to_dataframe,
+    centroids_from_boundaries,
+    load_nyc_boundaries,
+)
 
 np.random.seed(42)
 
-# Approximate CB centroids via a deterministic synthetic placement
-# inside each borough's bounding box. Borough bounding boxes (approx,
-# EPSG:4326) are hand-encoded; within the box, each CB is placed at a
-# reproducible hash-based offset so Moran's I has a non-degenerate
-# weights matrix. True CB polygon centroids from nyc-geo-toolkit are a
-# drop-in upgrade (documented in AUDIT.md §5).
-BBOX = {
-    # lon_min, lon_max, lat_min, lat_max
-    "BRONX": (-73.9339, -73.7654, 40.7855, 40.9153),
-    "BROOKLYN": (-74.0417, -73.8333, 40.5707, 40.7395),
-    "MANHATTAN": (-74.0184, -73.9067, 40.6982, 40.8790),
-    "QUEENS": (-73.9626, -73.7003, 40.5431, 40.8007),
-    "STATEN ISLAND": (-74.2555, -74.0496, 40.4774, 40.6514),
-}
+# Real community-district centroids via nyc-geo-toolkit 0.4.0's
+# centroids_from_boundaries(..., representative=True). The
+# representative-point variant guarantees the point falls inside the
+# polygon (matters for non-convex CBs with concave shorelines, e.g.
+# Brooklyn 14 / Coney Island, Queens 14 / Far Rockaway). Closes the
+# AUDIT.md §5 hash-placement workaround.
+boundaries = load_nyc_boundaries(layer="community_district")
+centroid_collection = centroids_from_boundaries(boundaries, representative=True)
+centroid_df = boundaries_to_dataframe(centroid_collection)
+
+# Extract Point coords; geography_value is "MANHATTAN 01" / "BRONX 01" /
+# matches the panel's `community_board` column verbatim.
+# nyc-geo-toolkit emits "MANHATTAN 01"; the 311 panel ships "01 MANHATTAN".
+# Flip BOROUGH NN → NN BOROUGH so the merge below matches.
+def _flip_cb_label(s: str) -> str:
+    parts = s.strip().rsplit(" ", 1)
+    if len(parts) == 2 and parts[1].isdigit():
+        return f"{parts[1]} {parts[0]}"
+    return s
+
+centroid_df = centroid_df.assign(
+    longitude=centroid_df["geometry"].apply(lambda g: g["coordinates"][0]),
+    latitude=centroid_df["geometry"].apply(lambda g: g["coordinates"][1]),
+    community_board=centroid_df["geography_value"].apply(_flip_cb_label),
+)[["community_board", "longitude", "latitude"]]
 
 pooled = pd.read_parquet("artifacts/pooled_cb.parquet")
-
-def _cb_coord(cb_id: str, borough: str) -> tuple[float, float]:
-    lon_min, lon_max, lat_min, lat_max = BBOX[borough]
-    # hash-derived offset in [0, 1]
-    import hashlib as _hl
-    h = int(_hl.sha1(cb_id.encode()).hexdigest(), 16)
-    fx = ((h >> 0) % 10_000) / 10_000
-    fy = ((h >> 20) % 10_000) / 10_000
-    return lon_min + fx * (lon_max - lon_min), lat_min + fy * (lat_max - lat_min)
-
-
-pooled[["longitude", "latitude"]] = pooled.apply(
-    lambda r: pd.Series(_cb_coord(r["community_board"], r["borough"])),
-    axis=1,
-)
+pooled = pooled.merge(centroid_df, on="community_board", how="left")
+n_unmatched = int(pooled["longitude"].isna().sum())
+pooled = pooled.dropna(subset=["longitude", "latitude"])
 pooled.to_parquet("artifacts/pooled_cb_geo.parquet", index=False)
 
 jc.save(
     {
         "n_cb_geocoded": int(len(pooled)),
-        "method": "Hash-deterministic placement within borough bounding boxes",
+        "n_unmatched": n_unmatched,
+        "method": "nyc_geo_toolkit.centroids_from_boundaries(layer='community_district', representative=True)",
         "lon_range": [float(pooled["longitude"].min()), float(pooled["longitude"].max())],
         "lat_range": [float(pooled["latitude"].min()), float(pooled["latitude"].max())],
     },
     "artifacts/centroids_summary.json",
-    caption="Synthetic-but-deterministic CB centroids for Moran's I sensitivity analysis",
+    caption="Real CB representative-point centroids via nyc-geo-toolkit 0.4.0",
 )
 
 # %% tags=["jc.step", "name=morans_i_sweep", "deps=centroids"]

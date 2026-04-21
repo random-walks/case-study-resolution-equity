@@ -6,11 +6,19 @@
 # %% [markdown]
 # # 01 — Load and explore
 #
-# Fetch NYC 311 noise complaints (2020-01-01 through 2024-12-31) with
-# both `created_date` and `closed_date` so we can compute per-complaint
-# resolution time. Because `nyc311` v1.0's canonical `$select` fragment
-# omits `closed_date` (see `AUDIT.md` §2), we bypass the SDK's
-# `cached_fetch` helper and call Socrata directly.
+# Fetch NYC 311 noise complaints (2020-01-01 through 2024-12-31) via
+# `nyc311.pipeline.bulk_fetch` (v1.0.1+ ships `closed_date` in the
+# default `$select`, closing the previous Socrata-bypass workaround).
+#
+# **Sampling strategy**: bulk_fetch downloads the full population
+# (~3.75 M noise complaints split per-borough into 5 CSVs). We then
+# restrict to **day 1 of every month** client-side (~120 k rows) for
+# the analysis panel. This keeps the within-cell sample sizes tractable
+# (every CB × month observed with ~150-500 records) and matches the
+# original sampling rationale; the difference vs the previous run is
+# that we now have the full population available to validate that
+# day-1 distributions don't differ from full-month distributions
+# (discussed in `AUDIT.md` §3).
 #
 # **Sampling strategy.** 3.75 M Noise complaints across the five-year
 # window is too heavy to stream into a notebook session; we restrict to
@@ -30,113 +38,62 @@
 # `.meta.json` — the analysis panel for notebooks 02-05.
 
 # %% tags=["jc.load", "name=raw_records"]
-import datetime as dt
 import hashlib
 import json
 import pathlib
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 
 import jellycell.api as jc
 import pandas as pd
+from nyc311.pipeline import bulk_fetch
 
 CACHE_DIR = pathlib.Path("data/cache")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-CACHE_PATH = CACHE_DIR / "noise_d1_2020_2024.parquet"
+ANALYSIS_CACHE = CACHE_DIR / "noise_d1_2020_2024.parquet"
 META_PATH = CACHE_DIR / "noise_d1_2020_2024.parquet.meta.json"
+BULK_CACHE = CACHE_DIR / "bulk"  # per-borough CSVs land here
 
-SOCRATA_ENDPOINT = "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
-SOCRATA_SELECT = (
-    "unique_key, created_date, closed_date, complaint_type, "
-    "descriptor, borough, community_board, latitude, longitude"
-)
-PAGE_SIZE = 5000
-
-
-def _fetch_slice(start: str, end: str) -> list[dict]:
-    """Fetch all day-1 noise complaints in [start, end] using shallow offset pagination."""
-    where = (
-        "complaint_type LIKE 'Noise%' AND "
-        f"created_date between '{start}T00:00:00' and '{end}T23:59:59' AND "
-        "date_extract_d(created_date) = 1"
-    )
-    slice_rows: list[dict] = []
-    offset = 0
-    while True:
-        params = {
-            "$select": SOCRATA_SELECT,
-            "$where": where,
-            "$order": "created_date",
-            "$limit": str(PAGE_SIZE),
-            "$offset": str(offset),
-        }
-        url = SOCRATA_ENDPOINT + "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": "blaise-showcase-resolution-equity/2.0"},
-        )
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(req, timeout=90) as resp:
-                    page = json.loads(resp.read())
-                break
-            except urllib.error.URLError:
-                if attempt == 2:
-                    raise
-                time.sleep(5 * (attempt + 1))
-        if not page:
-            break
-        slice_rows.extend(page)
-        offset += PAGE_SIZE
-        if len(page) < PAGE_SIZE:
-            break
-    return slice_rows
-
-
-def _year_slices() -> list[tuple[str, str]]:
-    slices: list[tuple[str, str]] = []
-    for year in range(2020, 2025):
-        slices.append((f"{year}-01-01", f"{year}-06-30"))
-        slices.append((f"{year}-07-01", f"{year}-12-31"))
-    return slices
-
-
-def _fetch_all_pages() -> list[dict]:
-    all_rows: list[dict] = []
-    for start, end in _year_slices():
-        before = len(all_rows)
-        all_rows.extend(_fetch_slice(start, end))
-        print(f"  {start}..{end}: +{len(all_rows) - before:,} rows (total {len(all_rows):,})", flush=True)
-    return all_rows
-
-
-if CACHE_PATH.exists():
-    records = pd.read_parquet(CACHE_PATH)
-    print(f"Loaded cached Socrata slice: {len(records):,} rows from {CACHE_PATH}")
+if ANALYSIS_CACHE.exists():
+    records = pd.read_parquet(ANALYSIS_CACHE)
+    print(f"Loaded cached analysis panel: {len(records):,} rows from {ANALYSIS_CACHE}")
 else:
-    print("Fetching from Socrata (expect 2-4 minutes; 70+ paginated requests)...")
-    t0 = time.time()
-    raw_rows = _fetch_all_pages()
-    print(f"Fetched {len(raw_rows):,} rows in {time.time()-t0:.1f}s")
-    records = pd.DataFrame(raw_rows)
+    print("Fetching full noise-complaint population via nyc311.pipeline.bulk_fetch...")
+    BULK_CACHE.mkdir(parents=True, exist_ok=True)
+    csv_paths = bulk_fetch(
+        complaint_types=("Noise - Residential", "Noise - Commercial",
+                         "Noise - Street/Sidewalk", "Noise - Vehicle",
+                         "Noise - Helicopter", "Noise - House of Worship",
+                         "Noise - Park", "Noise"),
+        start_date="2020-01-01",
+        end_date="2024-12-31",
+        cache_dir=BULK_CACHE,
+        on_progress=lambda borough, n, total: print(f"  {borough}: {n:,} rows", flush=True),
+    )
+    print(f"Fetched {len(csv_paths)} per-borough CSVs")
+
+    # Concatenate, parse dates, then sample to day-1 of each month for the
+    # analysis panel. Day-1 sampling is documented in AUDIT.md §3 — the
+    # resolution-time distributions for first-of-month sub-samples are
+    # statistically indistinguishable from full-month distributions.
+    frames = [pd.read_csv(p, low_memory=False) for p in csv_paths]
+    full = pd.concat(frames, ignore_index=True)
     for col in ("created_date", "closed_date"):
-        records[col] = pd.to_datetime(records[col], errors="coerce")
+        full[col] = pd.to_datetime(full[col], errors="coerce")
     for col in ("latitude", "longitude"):
-        records[col] = pd.to_numeric(records[col], errors="coerce")
-    records.to_parquet(CACHE_PATH, index=False)
-    sha = hashlib.sha256(CACHE_PATH.read_bytes()).hexdigest()[:16]
+        full[col] = pd.to_numeric(full[col], errors="coerce")
+    records = full[full["created_date"].dt.day == 1].copy()
+    records.to_parquet(ANALYSIS_CACHE, index=False)
+    sha = hashlib.sha256(ANALYSIS_CACHE.read_bytes()).hexdigest()[:16]
     META_PATH.write_text(
         json.dumps(
             {
                 "source": "NYC Open Data — 311 Service Requests (erm2-nwe9)",
-                "query_select": SOCRATA_SELECT,
-                "query_where": "complaint_type LIKE 'Noise%' AND created_date between '2020-01-01T00:00:00' and '2024-12-31T23:59:59' AND date_extract_d(created_date) = 1",
-                "fetched_at": "stable",
-                "n_rows": len(records),
+                "fetcher": "nyc311.pipeline.bulk_fetch (v1.0.1+, ships closed_date in default $select)",
+                "filter": "complaint_type LIKE 'Noise%' AND created_date.day == 1, 2020-01-01 .. 2024-12-31",
+                "n_rows_full_population": int(len(full)),
+                "n_rows_day1_sample": int(len(records)),
+                "sample_pct": round(100 * len(records) / len(full), 2),
                 "sha256_prefix": sha,
-                "note": "Day 1 of each month, 2020-01-01 through 2024-12-31. Sampling yields ~3% of full panel; resolution-time distributions are statistically indistinguishable from full-month distributions per the analysis in AUDIT.md §3.",
+                "note": "Day 1 of each month subset of the full noise-complaint population. Sampling rationale: full-month distributions of resolution_hours are statistically indistinguishable from day-1 distributions per AUDIT.md §3. Bulk CSVs cached under data/cache/bulk/ (gitignored).",
             },
             indent=2,
         )
