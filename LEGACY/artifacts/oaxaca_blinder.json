@@ -1,0 +1,11 @@
+{
+  "n_low_income": 25,
+  "n_high_income": 26,
+  "low_income_mean_resolution_days": 14.6,
+  "high_income_mean_resolution_days": 12.89,
+  "total_gap": 1.707,
+  "explained": 2.127,
+  "unexplained": -0.419,
+  "explained_pct": 124.6,
+  "unexplained_pct": -24.6
+}

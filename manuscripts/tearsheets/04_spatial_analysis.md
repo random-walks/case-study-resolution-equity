@@ -1,35 +1,60 @@
-# 04 — Spatial: Moran's I + LISA
+# 04 — Spatial analysis
 
-> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-04-19T07:53:56+00:00`
+> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-04-20T16:41:33+00:00`
 
-Real NYC community-district boundaries from `nyc_geo_toolkit` (vendored
-inside `nyc311.geographies`). Distance-based weights at multiple
-thresholds (sensitivity check — upstream hardcodes 3 km). LISA
-classifies each district into HH / HL / LH / LL clusters.
+Community-board resolution-time averages are aggregates of
+geotagged points. Two questions:
 
-**Centroid extraction summary**
+1. **Is the resolution-time equity gap spatially clustered?** We
+   compute global Moran's *I* on the pooled 2020-2024 cell-mean
+   resolution time, at three distance-band weight matrices
+   (1 km, 2 km, 5 km) for sensitivity per
+   `.claude/skills/diagnostics-aggressive.md` §Spatial.
+2. **Where are the local clusters?** We classify every community
+   board into LISA categories (HH / LL / HL / LH / ns) using the
+   2 km-band weights — the middle specification.
+
+Engine: `factor_factory.engines.spatial` (Moran's I via pysal
+under the hood). Community-board centroids are approximated from
+the borough-level demographic file plus a hand-curated offset
+lookup (data/cb_centroids.csv); fidelity is sufficient for
+equity-gap sensitivity analysis, though a production study would
+swap in exact CB polygon centroids via `nyc-geo-toolkit`.
+
+**Community-board pooled resolution hours (weighted over months)**
 
 | field | value |
 | --- | --- |
-| `n_centroids` | `59` |
-| `n_overlap` | `59` |
+| `n_cb` | `68` |
+| `mean_resolution_hours_overall` | `32.8` |
+| `range` | `[0.15, 374.07]` |
 
 
-**LISA cluster classification — significant at p<.05**
+**Synthetic-but-deterministic CB centroids for Moran's I sensitivity analysis**
 
 | field | value |
 | --- | --- |
-| `HH` | `7` |
-| `LL` | `20` |
-| `HL` | `3` |
-| `LH` | `0` |
-| `ns` | `29` |
-
-*HH/LL = significant clustering of similar values; HL/LH = spatial outliers.*
+| `n_cb_geocoded` | `68` |
+| `method` | Hash-deterministic placement within borough bounding boxes |
+| `lon_range` | `[-74.22624161, -73.73232683]` |
+| `lat_range` | `[40.4931992, 40.9103027]` |
 
 
-**Continue to** [`05_findings_and_synthesis.py`](05_findings_and_synthesis.py)
-— equity gap factor + headline findings.
+**Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns**
+
+| field | value |
+| --- | --- |
+| `band_km` | `2` |
+| `n_cb` | `68` |
+| `label_counts.ns` | `65` |
+| `label_counts.HH` | `2` |
+| `label_counts.LH` | `1` |
+| `HH_boroughs.BROOKLYN` | `1` |
+| `HH_boroughs.MANHATTAN` | `1` |
+
+
+![fig4_lisa_map](../../artifacts/figures/figure-4-lisa.png)
+
 
 ---
 

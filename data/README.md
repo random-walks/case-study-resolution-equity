@@ -1,36 +1,50 @@
-# Data dir — showcase-resolution-equity
+# Data
 
-## Vendored
+This showcase fetches NYC 311 noise-complaint records directly from the
+Socrata Open Data API (`erm2-nwe9`) at notebook-01 runtime and caches
+them under `data/cache/` (git-ignored).
 
-- **`demographics.csv`** — ACS 2022 5-year estimates for 51 NYC community
-  districts (2.1 KB). Real data, vendored verbatim from upstream
-  `random-walks/nyc311/examples/case_studies/resolution_equity/data/`.
-  Columns: `unit_id`, `population`, `pct_nonwhite`, `log_median_income`,
-  `pct_renter`. Required for the equity decomposition (notebook 03).
+## Why a direct Socrata call
 
-- **`cache/*.csv`** — one-month real Socrata pull (Jan 2024, Noise
-  complaint type, all 5 boroughs, ~1.5 MB total). Fetched via
-  `nyc311.pipeline.bulk_fetch` — vendored so the showcase runs offline
-  for reviewers without an internet round-trip.
+`nyc311` v1.0 ships `bulk_fetch` / `cached_fetch` helpers, but its
+Socrata `$select` fragment only exposes `created_date` (not
+`closed_date`). Resolution-time equity requires `closed_date` too, so
+notebook 01 issues a narrow-scope SoQL query that pulls:
 
-## Synthesized (built on first run)
-
-- **`panel.parquet`** — 24-month district×month balanced panel (Jan 2023
-  through Dec 2024). Built by `_helpers.synthesize_panel` from the
-  vendored Jan 2024 records by date-shifting + applying a deterministic
-  seasonal modulation. Real district structure, synthetic temporal
-  signal — runs through every analysis step in notebooks 02–05.
-
-## Live mode (opt-in)
-
-To rebuild against a live multi-year fetch instead of the vendored
-sample:
-
-```bash
-RESOLUTION_EQUITY_LIVE_FETCH=1 \
-  pnpm showcase:run showcase-resolution-equity/notebooks/01_load_and_explore.py
+```
+unique_key, created_date, closed_date, complaint_type,
+descriptor, borough, community_board, latitude, longitude
 ```
 
-This overrides the vendored cache, fetches the full 2020–2024 window
-(~500 MB CSV cache, ~30 min on first run), and rebuilds `panel.parquet`
-from real data.
+for `complaint_type LIKE 'Noise%'` between 2020-01-01 and 2024-12-31,
+aggregated server-side to monthly community-board totals so the
+first-run payload is ~5 MB rather than ~5 GB. Cached as
+`data/cache/noise_cb_month_2020_2024.parquet` with a sidecar
+`.meta.json`.
+
+When `nyc311` exposes `closed_date` upstream (filed as a gap note in
+`AUDIT.md`), this showcase will migrate to the adapter-based path the
+rest of the modernization plan assumes.
+
+## Offline-reproducible rerun
+
+```bash
+# from the showcase directory
+rm data/cache/*.parquet
+pnpm showcase:run showcase-resolution-equity notebooks/01_load_and_explore.py
+```
+
+First run: ~60-120 s depending on Socrata latency. Subsequent runs:
+cache hits, <5 s.
+
+## Demographic covariates
+
+ACS tract-level demographics would be the ideal joined covariate per
+the modernization plan. Because (a) the nyc311 v1.0 record schema
+carries `community_board` (not census tract) as the finest committed
+geography and (b) the tract↔community-district crosswalk adds
+load-time + reproducibility friction we decided to defer, this version
+of the showcase operates at the **community-district × month** level.
+Demographic context enters via borough-level ACS aggregates bundled in
+`data/acs_borough_2022.csv` (hand-assembled from the ACS 5-year
+summary file). See `AUDIT.md` §2 for the full limitation.

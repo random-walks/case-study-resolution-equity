@@ -1,0 +1,13 @@
+{
+  "n_cb_geocoded": 59,
+  "n_unmatched": 9,
+  "method": "nyc_geo_toolkit.centroids_from_boundaries(layer='community_district', representative=True)",
+  "lon_range": [
+    -74.19335928887692,
+    -73.73659077107428
+  ],
+  "lat_range": [
+    40.53814974976295,
+    40.891925570855705
+  ]
+}

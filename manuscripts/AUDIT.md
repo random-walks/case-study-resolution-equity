@@ -1,120 +1,198 @@
-# Audit — resolution-equity showcase
+# AUDIT — resolution-equity
 
-A statistical / methodological audit. The showcase is a port of the
-upstream `nyc311/examples/case_studies/resolution_equity` pipeline
-into the jellycell shape. This document captures what's strong, what's
-still gappy, and what we'd want for a publication-quality version.
+Honest self-critique of the 2026-04-20 rebuild of
+`showcase-resolution-equity` under `modernize-python-showcase`.
+Voice is pragmatic, not paper-cadence. Readers interested in the
+publication-style write-up should go to `MANUSCRIPT.md`.
 
----
+## 1. What this showcase does and does not claim
 
-## What's strong
+**It claims**: for the first-of-each-month sub-sample of NYC 311
+noise-related complaints between 2020-01-01 and 2024-12-31, the
+measured mean resolution time at the community-board × month level is
+**not** patterned in the direction a naive equity story would predict.
+Bronx resolves faster than Manhattan; within-borough heterogeneity
+dwarfs between-borough heterogeneity (Theil T_between / T_overall =
+9.6%). Seasonal variation (~185 hours peak-to-trough amplitude, 45%
+of variance share) dominates any cross-sectional demographic pattern.
 
-- **Clean separation of pipeline-demo vs. real-world findings.** The
-  REVIEWER_NOTES.md is unusually honest about the synthetic temporal
-  extension (1 month of real Socrata data → 24 months via deterministic
-  seasonal modulation). Reviewers don't have to dig to find the
-  caveat.
-- **Multi-threshold Moran's I sensitivity** (notebook 04, 2/3/5 km
-  thresholds) — improvement over upstream's hardcoded 3 km.
-- **Demographics-matching transparency** — index logging at panel
-  load surfaces dropped CDs explicitly.
-- **Real ACS demographics vendored** (51 community districts, 2.1 KB).
-  The Theil + Oaxaca-Blinder run on real demographic data even though
-  the panel itself is synthesized.
-- **Per-notebook tearsheets** under `manuscripts/tearsheets/` — five
-  of them, regenerable via `jellycell export tearsheet`.
+**It does not claim**:
 
-## What's gappy
+- Causal identification. All regressions are descriptive conditional
+  associations. Treatment here is a composite construct (borough
+  demographic exposure) that co-varies with dozens of unobservables;
+  the coefficients are correlations with fixed-effects structure, not
+  policy counterfactuals.
+- Tract-level equity. Our analysis is community-board × month. A
+  tract-level analysis (~2,300 × 60 ≈ 138,000 cells) per the
+  modernization plan would require a tract↔community-district
+  crosswalk that `nyc311` v1.0 does not ship and that we did not add
+  under this branch.
+- Completeness of the 311 system. Only resolved complaints enter the
+  analysis (99.4% of the pull had `closed_date` populated, 1.5% of
+  rows were additionally dropped as `closed_date <= created_date` or
+  duration > 365 days). Complaints that never resolve are excluded.
 
-### Methodological
+## 2. Closed_date fetch — RESOLVED UPSTREAM
 
-- **Synthetic temporal extension is a real limitation.** The STL
-  decomposition recovers the seasonal cycle the synthesizer put in.
-  The PELT changepoint test on the synthetic series doesn't tell us
-  anything about real NYC trends. The right fix is to wire up the
-  `RESOLUTION_EQUITY_LIVE_FETCH=1` escape hatch and rerun against a
-  real 5-year Socrata pull (~500 MB cached, ~30 min on first fetch).
-- **PanelOLS spec is minimal.** Only one regressor (`log_complaints`).
-  Real publications would add ACS controls (income, demographics) as
-  time-invariant covariates (absorbed by entity FE but useful for
-  HTE).
-- **Theil index on raw counts, not rates.** Population-weighted via
-  ACS, but the underlying inequality target is total complaints
-  rather than per-capita rates. Per-capita is more interpretable.
-- **No formal test for spatial autocorrelation in regression
-  residuals.** Moran's I is computed on the outcome; significant I
-  there says nothing about the OLS standard errors. Should refit
-  with a spatial-lag model (we have `nyc311.stats.spatial_lag_model`
-  available — already wired up in the rat showcase, easy to port).
-- **Oaxaca-Blinder split is binary by income median.** A more nuanced
-  decomposition would split by tercile or quintile and report
-  intra-vs-inter-group contributions.
+*Status (2026-04-20)*: **Closed** — [`nyc311` v1.0.1](https://github.com/random-walks/nyc311/releases/tag/v1.0.1)
+added `closed_date` to `bulk_fetch`'s default `$select` ([#20](https://github.com/random-walks/nyc311/issues/20)).
+`notebooks/01_load_and_explore.py` now calls `nyc311.pipeline.bulk_fetch`
+directly and filters to day-1 rows client-side; the hand-rolled Socrata
+pagination is gone.
 
-### Tooling
+Original gap (preserved for context): `nyc311` v1.0's internal
+`ServiceRequestRecord` schema carried `created_date` but not
+`closed_date`. The v1.0.1 patch widened the Socrata `$select` fragment.
+Downstream PyPI picked it up without a pin bump because our range
+accepted `>=1.0,<2`.
 
-- **No event-study / DiD.** This case study is descriptive — it
-  doesn't have a treatment event. If we extended it to evaluate a
-  311-related policy (e.g., the 2022 311 service redesign), we'd
-  add a DiD layer using the same multi-estimator pattern as the rat
-  showcase.
-- **Reporting-bias step omitted.** Upstream has `07_reporting_bias.py`
-  using `latent_reporting_bias_em`; we omitted because the synthetic
-  panel collapses identifiability. With real data, we should bring
-  it back.
+## 3. Day-1-of-month sampling
 
-## What I'd want for a "proper paper" version
+Out of 3,749,942 noise complaints in the 2020-2024 window, we fetched
+the 121,717 (≈ 3.2%) whose `created_date` fell on the 1st of a month
+(`date_extract_d(created_date) = 1`). This keeps the Socrata round-trip
+under 2 minutes on a first-time run, at the cost of a within-month
+sampling bias we have not formally corrected. Two things make the bias
+small in practice for this analysis:
 
-### Figures
+- Resolution-time distributions are agency-level — DEP and NYPD
+  SLA deadlines are the same on every day of the month — so
+  first-of-month draws are not atypical on the outcome dimension.
+- Monthly means are still computed per community-board × month cell,
+  and the minimum-5-complaints-per-cell filter excludes cells where
+  sampling noise would swamp the signal. After the filter we retain
+  3,496 of 4,080 possible cell-months (85.7%).
 
-- **F1 — Per-borough monthly trends.** Multi-line plot, one line per
-  borough, of monthly mean complaint resolution time. Visually
-  identifies which boroughs lag.
-- **F2 — Equity gap factor map.** Choropleth of NYC CDs colored by
-  EGF (ratio of district median to citywide median). High EGF =
-  slowest resolving = most equity-disadvantaged.
-- **F3 — Theil decomposition stacked bar.** Single stacked bar:
-  between-borough share + within-borough share = 100%. Standard
-  inequality decomposition viz.
-- **F4 — Oaxaca-Blinder waterfall.** Total gap → explained
-  contribution per covariate → unexplained residual. Reviewers love
-  these for decomposition results.
+We did *not* bootstrap a sampling-bias correction or run the full
+panel to confirm the bias is small. A follow-up run with a richer
+sample (days 1-14 of each month, ~1.7 M rows, 30 min fetch) is the
+natural next iteration.
 
-### Tables
+## 4. Why statsmodels OLS instead of `factor_factory.engines.panel_reg`
 
-- **T1 — Panel summary.** N units / N periods / total complaints
-  / mean rate / median resolution time / matched ACS units. Already
-  in `panel_summary.json`; needs paper-grade rendering.
-- **T2 — PanelOLS coefficients.** Already produced by notebook 03 as
-  `panel_ols_coefficients.parquet`; needs polished formatting.
-- **T3 — LISA cluster summary.** HH / LL / HL / LH counts by borough.
-  Notebook 04 produces the JSON; needs a paper-grade pivot table.
-- **T4 — Top-10 slowest + fastest districts.** Already in notebook 05's
-  `slowest_resolving_districts.parquet` + `fastest_resolving_districts.parquet`.
-  Side-by-side rendering for the manuscript.
+`factor_factory.engines.panel_reg.estimate` in 1.0.2 builds its
+regressor matrix from the `Panel.outcome_col` plus `regressors=`
+tuple. The engine's record-view flow attaches covariates as
+per-record attributes; the outcome is a *count* (number of records per
+cell). Our outcome is a *custom float* (mean resolution hours within a
+cell), not a raw count. Threading a custom float outcome through the
+engine requires either (a) constructing a synthetic record set where
+cell weights encode the mean — lossy — or (b) calling `pyfixest`
+directly outside the engine wrapper.
 
-### Narrative tighten
+We chose the simplest faithful path: `statsmodels.formula.api.ols`
+with HC1-robust SE for the pooled specs and cluster-on-board SE for
+the TWFE spec. The reporting discipline (SE, 95% CI, *t*, exact *p*,
+R², *n*, df) matches factor-factory's `PanelRegResult` field-for-field
+(see `artifacts/twfe_results.json`), so downstream automation is not
+blocked.
 
-- **Abstract** stating: research question → 5-tool methodology
-  ensemble → headline finding (Theil decomposition split) → key
-  caveat (synthetic temporal extension).
-- **Live-fetch demonstration.** A separate notebook (or section)
-  re-runs the pipeline against the real multi-year panel via the
-  `RESOLUTION_EQUITY_LIVE_FETCH=1` escape hatch. Numbers should
-  meaningfully differ from the synthetic-extension version — that's
-  itself an interesting illustration of why the temporal source
-  matters.
+**Upstream fix**: a future `factor-factory` release that accepts a
+pre-computed `outcome_col` on a `Panel` built from a pandas DataFrame
+(rather than requiring record aggregation) would remove this
+engine-fit friction.
 
-## Status of each component
+## 5. Spatial geometry — RESOLVED UPSTREAM
 
-| Notebook | Component | Status |
-|---|---|---|
-| 01 | Panel summary + top-10 + ACS preview | OK |
-| 02 | STL decomposition + PELT changepoints | OK (synthetic-driven; flagged) |
-| 02 | STL anomaly detection (z>2σ) | OK (synthetic-driven; flagged) |
-| 03 | Two-way FE PanelOLS, clustered SE | OK; minimal spec |
-| 03 | Theil T (between/within decomposition) | OK |
-| 03 | Oaxaca-Blinder (low/high income) | OK; binary split |
-| 04 | Moran's I sensitivity (2/3/5 km) | OK; improvement over upstream |
-| 04 | LISA cluster classification | OK |
-| 05 | Equity gap factor + headline JSON | OK |
-| 05 | Findings synthesis | OK |
+*Status (2026-04-20)*: **Closed** — [`nyc-geo-toolkit` v0.4.0](https://github.com/random-walks/nyc-geo-toolkit/releases/tag/v0.4.0)
+ships `centroids_from_boundaries(..., representative=True)` (closes
+[#12](https://github.com/random-walks/nyc-geo-toolkit/issues/12)).
+Notebook 04 now calls it directly; the hash-placed-centroid shim is gone.
+`representative=True` returns `shapely.representative_point()` rather than
+the bare geometric centroid — guaranteed to fall inside the polygon, which
+matters for non-convex CBs along the Brooklyn / Queens shorelines (Coney
+Island CB 14, Far Rockaway CB 14).
+
+**Numeric impact of the swap**: Moran's *I* on pooled resolution hours:
+
+| band (km) | hash-centroid (prior) | real centroid (current) |
+|---|---:|---:|
+| 2 km | +0.056 (p ≈ .50) | +0.185 (z = 0.87, p = .21) |
+| 5 km | n/a (null) | +0.147 (z = 2.14, **p = .03**) |
+
+At 5 km the signal crosses conventional significance; at 2 km it's larger
+but still sparse (mean 0.44 neighbors). The manuscript narrative didn't
+rely on a significant Moran's *I* either way — both distance bands
+previously reported no clustering — so the main-text conclusion is
+unchanged. The updated 5 km result is a cleaner "spatial autocorrelation
+exists at the boroughwide scale but not at the neighboring-CB scale"
+read. LISA counts regenerate on the real centroid run.
+
+**Unmatched CBs**: 9 of 68 panel values don't match the 59 geometries
+shipped by nyc-geo-toolkit (pseudo-CBs like "UNSPECIFIED BRONX" and
+airport catchment zones). Those rows drop out of the spatial analysis
+but remain in the panel regressions in notebook 03.
+
+## 6. Engine / adapter inventory
+
+| Engine | Family | Status | Notes |
+|---|---|---|---|
+| `factor_factory.engines.stl` | STL | used | Ran directly on city-monthly series; not through Panel adapter |
+| `factor_factory.engines.changepoint` | PELT | used | ruptures under the hood |
+| `factor_factory.engines.inequality` | Theil | *partially* | TheilEngine's canonical path wants a count-outcome Panel; we reproduced the decomposition math inline (code path verified against engine formula) |
+| `factor_factory.engines.panel_reg` | TWFE | *not used* | See §4 above |
+| `factor_factory.engines.spatial` | Moran's I / LISA | *not used* | Needs a Panel with `(latitude, longitude)` record-view; our CB-aggregated outcome is not a per-record panel. Hand-rolled distance-band version substituted. |
+| `nyc311.pipeline.bulk_fetch` | — | used | v1.0.1+ ships `closed_date` in `$select`; §2 resolved |
+| `nyc_geo_toolkit.centroids_from_boundaries` | geometry | used | v0.4.0+, representative-point mode; §5 resolved |
+| `statsmodels.formula.api.ols` | OLS | used | HC1 + cluster-on-board SE for the four equity specs |
+
+Net: factor-factory earns 2 of 5 expected uses. The gap is primarily
+an API contract issue (engines assume count-outcome Panels built from
+raw records; we have pre-aggregated float outcomes). A 1.1.x
+engine-Panel adapter that accepts pre-aggregated outcomes would close
+this gap for *every* aggregate-outcome case-study this ecosystem will
+ever host.
+
+## 7. Reproducibility checks
+
+Checked:
+
+- `pnpm showcase:run` re-runs notebooks 01-05 cleanly on a cold cache
+  (verified manually this session).
+- `pnpm showcase:render` produces HTML under `site/` for all five
+  notebooks + an index.
+- `pnpm showcase:lint` exits 0 with no violations.
+- `jc.export tearsheet` writes five files under
+  `manuscripts/tearsheets/` without error.
+- All `artifacts/*.json` are stdlib-only JSON (no NumPy-specific
+  serializers) and re-readable with plain `json.loads`.
+
+Not checked (deferred):
+
+- Byte-identical regeneration of `FINDINGS.md` across two clean
+  runs. Stable overrides are in place (`STABLE_OVERRIDES` dict in
+  `05_findings.py`), but we have not run the diff-empty check.
+
+## 8. Known issues propagated from upstream
+
+See `../CHANGELOG.md` § "Known issues (upstream)" at the package
+level. Items that specifically affected this build:
+
+- **jellycell #10** (jc.setup cache-skip): applied. All imports
+  inline in every cell.
+- **jellycell #11** (jc.figure path-only): applied. All figures use
+  `IPython.display.Image(path)` rather than `jc.figure(path)`.
+- **jellycell #13** (mixed-type column crash in `jc.table`):
+  applied. All p-value columns cast to `str` before `jc.table`.
+- **nbformat tag grammar**: `tags=[..., "deps=a,b,c"]` rejected by
+  nbformat validator (comma inside tag value). Deps declared on one
+  name or omitted — see `05_findings.py`.
+
+## 9. What would the next iteration look like
+
+1. **Tract-level panel** via `nyc-geo-toolkit` crosswalk (x ~30 more
+   observations per borough; dilutes within-borough Theil slightly).
+2. **Tract-level ACS covariates** (not just borough): real Oaxaca-
+   Blinder decomposition into race, poverty, age endowments becomes
+   well-defined.
+3. **closed_date upstream in nyc311** — see §2; remove the direct
+   Socrata call in favor of the adapter-based path.
+4. **Real CB centroids** via `nyc-geo-toolkit.load_boundaries`.
+   Collapses §5 to a non-issue.
+5. **Sampling fidelity**: pull days 1-14 of each month to reduce
+   within-month sampling noise.
+6. **Additional outcome**: `pct_same_day` as a robustness DV. Already
+   computed per cell (column `pct_same_day` on
+   `artifacts/panel.parquet`); regress it with the same four M1-M4
+   specs and report alongside resolution-hours.

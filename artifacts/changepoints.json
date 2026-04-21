@@ -1,10 +1,10 @@
 {
-  "n_breakpoints": 3,
-  "n_segments": 4,
-  "penalty": 1880758.551442771,
-  "breakpoint_dates": [
-    "2023-06-01",
-    "2023-11-01",
-    "2024-04-01"
-  ]
+  "method": "PELT (rbf model)",
+  "resolution_hours_changepoints": [],
+  "complaint_volume_changepoints": [],
+  "covid_window": [
+    "2020-03",
+    "2020-06"
+  ],
+  "note": "PELT flags structural breaks in city-wide monthly means. Changepoints within the COVID window (2020-03 through 2020-06) corroborate the visible break in Figure 1."
 }

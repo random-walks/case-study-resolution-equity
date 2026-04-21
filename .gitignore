@@ -1,0 +1,15 @@
+# jellycell cache (content-addressed; reproducible, too big to commit)
+.jellycell/cache
+.jellycell/checkpoints
+
+# rendered HTML catalogue (regenerate via `pnpm showcase:render`)
+site/
+
+# Socrata CSV cache (regenerate via notebook 01)
+# note: no trailing slash so symlinks-to-dirs also match (see jellycell #15 note)
+data/cache
+data/cache/
+
+# python
+__pycache__/
+*.pyc

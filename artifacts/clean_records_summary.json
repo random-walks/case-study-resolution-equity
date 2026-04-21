@@ -1,0 +1,8 @@
+{
+  "n_records": 119873,
+  "n_dropped": 1844,
+  "resolution_hours_median": 0.76,
+  "resolution_hours_mean": 35.88,
+  "resolution_hours_p90": 14.62,
+  "resolution_hours_p99": 1141.96
+}

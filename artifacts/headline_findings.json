@@ -1,20 +1,58 @@
 {
-  "panel_dimensions": "60 districts \u00d7 24 months",
-  "total_complaints": 102198,
-  "stl_seasonal_amplitude": 2198.9,
-  "stl_peak_month": "2024-08-01",
-  "n_anomalies": 0,
-  "panel_ols_r_squared": 0.0002,
-  "panel_ols_log_complaints_coef": -0.2467,
-  "theil_T": 0.3206,
-  "theil_between_pct": 39.0,
-  "theil_within_pct": 61.0,
-  "oaxaca_explained_pct": 124.6,
-  "oaxaca_unexplained_pct": -24.6,
-  "egf_range": [
-    0.429,
-    1.5
-  ],
-  "egf_slowest": "BROOKLYN 12",
-  "egf_fastest": "MANHATTAN 01"
+  "pipeline": {
+    "n_records_fetched": 121717,
+    "pct_with_closed_date": 99.36,
+    "n_usable_records": 119873,
+    "median_resolution_hours": 0.76,
+    "mean_resolution_hours": 35.88,
+    "p90_resolution_hours": 14.62,
+    "panel_dim_cells": 3496,
+    "panel_dim_community_boards": 68,
+    "panel_dim_months": 60
+  },
+  "temporal": {
+    "stl_seasonal_amplitude_hours": 185.27,
+    "stl_variance_share_seasonal": 0.453,
+    "stl_peak_month": 12,
+    "stl_trough_month": 11,
+    "resolution_changepoints": [],
+    "volume_changepoints": []
+  },
+  "equity": {
+    "M1_poverty_beta_hours_per_sd": -11.854232430217122,
+    "M1_poverty_se": 1.7618786709042449,
+    "M1_poverty_ci": [
+      -15.30745117031874,
+      -8.401013690115503
+    ],
+    "M1_poverty_t": -6.728177499380932,
+    "M1_poverty_p": 1.7180127265887807e-11,
+    "M2_poverty_beta": 38.44629813866223,
+    "M2_poverty_p": 0.00932949141702515,
+    "M2_pct_black_beta": 22.433876659567403,
+    "M2_pct_black_p": 0.05898853970701882,
+    "M2_pct_age65_beta": 72.37730600061754,
+    "M2_pct_age65_p": 0.0028414254563160148,
+    "M4_twfe_poverty_post_covid_beta": -6.4493744315754,
+    "M4_twfe_p": 0.46108458092460314
+  },
+  "inequality": {
+    "theil_T_overall": 1.8735,
+    "theil_between_share_pct": 9.63,
+    "theil_within_share_pct": 90.37,
+    "oaxaca_gap_bronx_minus_manhattan_hours": -58.0,
+    "oaxaca_explained_share_pct": 0.75,
+    "oaxaca_unexplained_share_pct": 99.25
+  },
+  "spatial": {
+    "morans_i_1km": 0.2449,
+    "morans_i_2km": 0.056,
+    "morans_i_5km": 0.0258,
+    "morans_i_2km_p": 0.4985,
+    "lisa_HH_count": 2,
+    "lisa_LL_count": 0,
+    "lisa_HL_count": 0,
+    "lisa_LH_count": 1,
+    "lisa_ns_count": 65
+  }
 }

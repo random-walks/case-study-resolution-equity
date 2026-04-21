@@ -1,0 +1,15 @@
+{
+  "source": "U.S. Census Bureau American Community Survey 5-Year Estimates (2018-2022)",
+  "tables": {
+    "median_household_income": "ACS S1901 — Income in the Past 12 Months (In 2022 Inflation-Adjusted Dollars)",
+    "pct_poverty": "ACS S1701 — Poverty Status in the Past 12 Months",
+    "race_ethnicity": "ACS DP05 — Demographic and Housing Estimates (Hispanic/Latino + race alone)",
+    "pct_age_65_plus": "ACS S0101 — Age and Sex",
+    "population": "ACS DP05 total population (5-year 2018-2022)"
+  },
+  "geography": "New York City borough (county equivalent). BRONX=Bronx Co (36005); BROOKLYN=Kings Co (36047); MANHATTAN=New York Co (36061); QUEENS=Queens Co (36081); STATEN ISLAND=Richmond Co (36085).",
+  "vintage": "ACS 2022 5-year (data.census.gov cite vintage 2022)",
+  "fetched": "2026-04-20 (hand-assembled from ACS public-facing summary tables)",
+  "how_to_regenerate": "Pull S1901, S1701, DP05, S0101 from data.census.gov for the five county-equivalent geoids above. Percentages are out of total population for race/ethnicity; poverty share is out of population for whom poverty status is determined.",
+  "caveats": "Borough-level aggregation obscures tract-level heterogeneity. Tract-level ACS + community-board crosswalk deferred to a follow-up showcase; see AUDIT.md §2."
+}

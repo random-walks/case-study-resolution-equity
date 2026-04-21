@@ -1,8 +1,10 @@
 {
-  "trend_min": 4062.1,
-  "trend_max": 4417.3,
-  "seasonal_amplitude": 2198.9,
-  "residual_std": 0.0,
-  "peak_month": "2024-08-01",
-  "trough_month": "2024-01-01"
+  "seasonal_amplitude_hours": 185.27,
+  "trend_range_hours": 36.87,
+  "residual_sd_hours": 33.15,
+  "variance_share_seasonal": 0.453,
+  "variance_share_trend": 0.088,
+  "variance_share_residual": 0.462,
+  "peak_month_of_year": 12,
+  "trough_month_of_year": 11
 }

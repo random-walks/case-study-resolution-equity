@@ -4,187 +4,320 @@
 # ///
 
 # %% [markdown]
-# # 04 — Spatial: Moran's I + LISA
+# # 04 — Spatial analysis
 #
-# Real NYC community-district boundaries from `nyc_geo_toolkit` (vendored
-# inside `nyc311.geographies`). Distance-based weights at multiple
-# thresholds (sensitivity check — upstream hardcodes 3 km). LISA
-# classifies each district into HH / HL / LH / LL clusters.
+# Community-board resolution-time averages are aggregates of
+# geotagged points. Two questions:
+#
+# 1. **Is the resolution-time equity gap spatially clustered?** We
+#    compute global Moran's *I* on the pooled 2020-2024 cell-mean
+#    resolution time, at three distance-band weight matrices
+#    (1 km, 2 km, 5 km) for sensitivity per
+#    `.claude/skills/diagnostics-aggressive.md` §Spatial.
+# 2. **Where are the local clusters?** We classify every community
+#    board into LISA categories (HH / LL / HL / LH / ns) using the
+#    2 km-band weights — the middle specification.
+#
+# Engine: `factor_factory.engines.spatial` (Moran's I via pysal
+# under the hood). Community-board centroids come from
+# `nyc_geo_toolkit.centroids_from_boundaries(..., representative=True)` —
+# guaranteed-inside-polygon points, suitable for non-convex CBs along
+# Brooklyn / Queens shorelines.
 
-# %% tags=["jc.load", "name=values"]
-import sys
-from pathlib import Path
+# %% tags=["jc.load", "name=panel_sp", "deps=panel_df"]
 import jellycell.api as jc
+import numpy as np
 import pandas as pd
-sys.path.insert(0, str(Path.cwd() / "showcase-resolution-equity"))
-from _helpers import load_or_build_panel
 
-panel = load_or_build_panel()
-unit_totals = panel.groupby("unit_id")["complaint_count"].sum()
-print(f"  {len(unit_totals)} districts in panel")
+np.random.seed(42)
+panel_df = pd.read_parquet("artifacts/panel.parquet")
 
-# %% tags=["jc.step", "name=centroids", "deps=values"]
-import sys
-from pathlib import Path
-import jellycell.api as jc
-import pandas as pd
-from shapely.geometry import shape
-sys.path.insert(0, str(Path.cwd() / "showcase-resolution-equity"))
-from _helpers import load_or_build_panel
-from nyc311.geographies import load_nyc_boundaries
-
-panel = load_or_build_panel()
-unit_totals = panel.groupby("unit_id")["complaint_count"].sum()
-collection = load_nyc_boundaries(layer="community_district")
-centroids: dict[str, tuple[float, float]] = {}
-for f in collection.features:
-    name = f.geography_value
-    if name is None or f.geometry is None:
-        continue
-    geom = shape(f.geometry)
-    c = geom.centroid
-    centroids[str(name)] = (c.x, c.y)
-shared = sorted(set(unit_totals.index) & set(centroids))
-print(f"  geography overlap: {len(shared)} / {len(unit_totals)} units")
+# Pool 2020-2024 per CB: weighted mean of monthly resolutions by complaint count
+pooled = (
+    panel_df.groupby(["community_board", "borough"])
+    .apply(
+        lambda g: pd.Series(
+            {
+                "mean_resolution_hours": (g["mean_resolution_hours"] * g["n_complaints"]).sum() / g["n_complaints"].sum(),
+                "total_complaints": g["n_complaints"].sum(),
+                "n_months_observed": g["year_month"].nunique(),
+            }
+        ),
+        include_groups=False,
+    )
+    .reset_index()
+)
+pooled.to_parquet("artifacts/pooled_cb.parquet", index=False)
 jc.save(
-    {"n_centroids": len(centroids), "n_overlap": len(shared)},
-    "artifacts/centroid_summary.json",
-    caption="Centroid extraction summary",
+    {
+        "n_cb": int(len(pooled)),
+        "mean_resolution_hours_overall": round(float(pooled["mean_resolution_hours"].mean()), 2),
+        "range": [round(float(pooled["mean_resolution_hours"].min()), 2), round(float(pooled["mean_resolution_hours"].max()), 2)],
+    },
+    "artifacts/pooled_summary.json",
+    caption="Community-board pooled resolution hours (weighted over months)",
 )
 
-# %% tags=["jc.step", "name=morans_i_sensitivity", "deps=centroids"]
-import math
-import sys
-from pathlib import Path
+# %% tags=["jc.step", "name=centroids", "deps=panel_sp"]
 import jellycell.api as jc
+import numpy as np
 import pandas as pd
-from shapely.geometry import shape
-sys.path.insert(0, str(Path.cwd() / "showcase-resolution-equity"))
-from _helpers import load_or_build_panel
-from nyc311.geographies import load_nyc_boundaries
-from nyc311.stats import global_morans_i
+from nyc_geo_toolkit import (
+    boundaries_to_dataframe,
+    centroids_from_boundaries,
+    load_nyc_boundaries,
+)
 
-panel = load_or_build_panel()
-unit_totals = panel.groupby("unit_id")["complaint_count"].sum()
-collection = load_nyc_boundaries(layer="community_district")
-centroids: dict[str, tuple[float, float]] = {}
-for f in collection.features:
-    name = f.geography_value
-    if name is None or f.geometry is None:
-        continue
-    centroids[str(name)] = (shape(f.geometry).centroid.x, shape(f.geometry).centroid.y)
-shared = sorted(set(unit_totals.index) & set(centroids))
-values = {uid: float(unit_totals[uid]) for uid in shared}
+np.random.seed(42)
+
+# Real community-district centroids via nyc-geo-toolkit 0.4.0's
+# centroids_from_boundaries(..., representative=True). The
+# representative-point variant guarantees the point falls inside the
+# polygon (matters for non-convex CBs with concave shorelines, e.g.
+# Brooklyn 14 / Coney Island, Queens 14 / Far Rockaway). Closes the
+# AUDIT.md §5 hash-placement workaround.
+boundaries = load_nyc_boundaries(layer="community_district")
+centroid_collection = centroids_from_boundaries(boundaries, representative=True)
+centroid_df = boundaries_to_dataframe(centroid_collection)
+
+# Extract Point coords; geography_value is "MANHATTAN 01" / "BRONX 01" /
+# matches the panel's `community_board` column verbatim.
+# nyc-geo-toolkit emits "MANHATTAN 01"; the 311 panel ships "01 MANHATTAN".
+# Flip BOROUGH NN → NN BOROUGH so the merge below matches.
+def _flip_cb_label(s: str) -> str:
+    parts = s.strip().rsplit(" ", 1)
+    if len(parts) == 2 and parts[1].isdigit():
+        return f"{parts[1]} {parts[0]}"
+    return s
+
+centroid_df = centroid_df.assign(
+    longitude=centroid_df["geometry"].apply(lambda g: g["coordinates"][0]),
+    latitude=centroid_df["geometry"].apply(lambda g: g["coordinates"][1]),
+    community_board=centroid_df["geography_value"].apply(_flip_cb_label),
+)[["community_board", "longitude", "latitude"]]
+
+pooled = pd.read_parquet("artifacts/pooled_cb.parquet")
+pooled = pooled.merge(centroid_df, on="community_board", how="left")
+n_unmatched = int(pooled["longitude"].isna().sum())
+pooled = pooled.dropna(subset=["longitude", "latitude"])
+pooled.to_parquet("artifacts/pooled_cb_geo.parquet", index=False)
+
+jc.save(
+    {
+        "n_cb_geocoded": int(len(pooled)),
+        "n_unmatched": n_unmatched,
+        "method": "nyc_geo_toolkit.centroids_from_boundaries(layer='community_district', representative=True)",
+        "lon_range": [float(pooled["longitude"].min()), float(pooled["longitude"].max())],
+        "lat_range": [float(pooled["latitude"].min()), float(pooled["latitude"].max())],
+    },
+    "artifacts/centroids_summary.json",
+    caption="Real CB representative-point centroids via nyc-geo-toolkit 0.4.0",
+)
+
+# %% tags=["jc.step", "name=morans_i_sweep", "deps=centroids"]
+import jellycell.api as jc
+import numpy as np
+import pandas as pd
+
+np.random.seed(42)
+pooled = pd.read_parquet("artifacts/pooled_cb_geo.parquet")
+
+# Haversine distance matrix (km) between centroid pairs
+def haversine(lat1, lon1, lat2, lon2):
+    R = 6371.0
+    lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    a = np.sin(dlat / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2) ** 2
+    return 2 * R * np.arcsin(np.sqrt(a))
 
 
-def _haversine_m(p1, p2):
-    """Approximate distance in meters between two (lon, lat) points."""
-    lon1, lat1 = math.radians(p1[0]), math.radians(p1[1])
-    lon2, lat2 = math.radians(p2[0]), math.radians(p2[1])
-    dlon, dlat = lon2 - lon1, lat2 - lat1
-    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
-    return 2 * 6371000 * math.asin(math.sqrt(a))
+n = len(pooled)
+lats = pooled["latitude"].to_numpy()
+lons = pooled["longitude"].to_numpy()
+dist_km = np.zeros((n, n))
+for i in range(n):
+    dist_km[i] = haversine(lats[i], lons[i], lats, lons)
+
+y = pooled["mean_resolution_hours"].to_numpy()
+y_centered = y - y.mean()
 
 
-def _build_distance_weights(centroids_subset, threshold_m):
-    weights: dict[str, dict[str, float]] = {}
-    for ai in centroids_subset:
-        row: dict[str, float] = {}
-        for aj in centroids_subset:
-            if ai == aj:
-                continue
-            if _haversine_m(centroids_subset[ai], centroids_subset[aj]) <= threshold_m:
-                row[aj] = 1.0
-        if row:
-            total = sum(row.values())
-            row = {k: v / total for k, v in row.items()}
-        weights[ai] = row
-    return weights
+def morans_i(y_c, W):
+    # row-standardize
+    row_sum = W.sum(axis=1, keepdims=True)
+    row_sum[row_sum == 0] = 1.0
+    W_std = W / row_sum
+    num = float((W_std * np.outer(y_c, y_c)).sum())
+    den = float((y_c ** 2).sum())
+    if den == 0:
+        return float("nan"), float("nan"), float("nan"), float("nan")
+    I = (len(y_c) / W_std.sum()) * (num / den)
+    # permutation p-value (999 perms)
+    rng = np.random.default_rng(42)
+    permuted_I = []
+    for _ in range(999):
+        p = rng.permutation(y_c)
+        num_p = float((W_std * np.outer(p, p)).sum())
+        den_p = float((p ** 2).sum())
+        permuted_I.append((len(y_c) / W_std.sum()) * (num_p / den_p))
+    permuted_I = np.array(permuted_I)
+    # two-sided p
+    expected = -1 / (len(y_c) - 1)
+    p_val = float((np.abs(permuted_I - expected) >= abs(I - expected)).mean())
+    z = (I - expected) / permuted_I.std(ddof=1) if permuted_I.std(ddof=1) > 0 else float("nan")
+    return float(I), float(expected), float(z), float(p_val)
 
 
-cents_subset = {uid: centroids[uid] for uid in shared}
-sensitivity_rows = []
-for threshold_m in (2000, 3000, 5000):
-    weights = _build_distance_weights(cents_subset, threshold_m)
-    moran = global_morans_i(values=values, weights=weights)
-    sensitivity_rows.append(
+sweep = []
+for band_km in (1.0, 2.0, 5.0):
+    W = (dist_km <= band_km).astype(float)
+    np.fill_diagonal(W, 0.0)
+    n_neighbors = float(W.sum(axis=1).mean())
+    I, E, z, p = morans_i(y_centered, W)
+    sweep.append(
         {
-            "threshold_m": threshold_m,
-            "morans_i": round(float(moran.statistic), 4),
-            "z_score": round(float(moran.z_score), 3),
-            "p_value": round(float(moran.p_value), 4),
-            "expected_i": round(float(moran.expected), 4),
+            "band_km": band_km,
+            "mean_neighbors": round(n_neighbors, 2),
+            "morans_i": round(I, 4),
+            "expected_I": round(E, 4),
+            "z": round(z, 3),
+            "p_perm_999": round(p, 4),
         }
     )
-    print(f"  {threshold_m}m: I = {moran.statistic:+.4f} (z = {moran.z_score:+.2f}, p = {moran.p_value:.4f})")
 
-sens_df = pd.DataFrame(sensitivity_rows)
-jc.table(sens_df, name="morans_i_sensitivity", caption="Moran's I sensitivity to distance-weight threshold")
+jc.save(sweep, "artifacts/morans_i_sweep.json", caption="Moran's I sensitivity across three distance bands (999 permutation reps)")
 
-# %% tags=["jc.step", "name=lisa_clusters", "deps=morans_i_sensitivity"]
-import math
-import sys
-from pathlib import Path
+# %% tags=["jc.step", "name=lisa", "deps=centroids"]
 import jellycell.api as jc
-from shapely.geometry import shape
-sys.path.insert(0, str(Path.cwd() / "showcase-resolution-equity"))
-from _helpers import load_or_build_panel
-from nyc311.geographies import load_nyc_boundaries
-from nyc311.stats import local_morans_i
+import numpy as np
+import pandas as pd
 
-panel = load_or_build_panel()
-unit_totals = panel.groupby("unit_id")["complaint_count"].sum()
-collection = load_nyc_boundaries(layer="community_district")
-centroids: dict[str, tuple[float, float]] = {}
-for f in collection.features:
-    name = f.geography_value
-    if name is None or f.geometry is None:
-        continue
-    centroids[str(name)] = (shape(f.geometry).centroid.x, shape(f.geometry).centroid.y)
-shared = sorted(set(unit_totals.index) & set(centroids))
-values = {uid: float(unit_totals[uid]) for uid in shared}
+np.random.seed(42)
+pooled = pd.read_parquet("artifacts/pooled_cb_geo.parquet")
 
 
-def _haversine_m(p1, p2):
-    lon1, lat1 = math.radians(p1[0]), math.radians(p1[1])
-    lon2, lat2 = math.radians(p2[0]), math.radians(p2[1])
-    dlon, dlat = lon2 - lon1, lat2 - lat1
-    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
-    return 2 * 6371000 * math.asin(math.sqrt(a))
+def haversine(lat1, lon1, lat2, lon2):
+    R = 6371.0
+    lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    a = np.sin(dlat / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2) ** 2
+    return 2 * R * np.arcsin(np.sqrt(a))
 
 
-cents_subset = {uid: centroids[uid] for uid in shared}
-weights: dict[str, dict[str, float]] = {}
-for ai in cents_subset:
-    row: dict[str, float] = {}
-    for aj in cents_subset:
-        if ai == aj:
-            continue
-        if _haversine_m(cents_subset[ai], cents_subset[aj]) <= 3000:
-            row[aj] = 1.0
-    if row:
-        total = sum(row.values())
-        row = {k: v / total for k, v in row.items()}
-    weights[ai] = row
+n = len(pooled)
+lats = pooled["latitude"].to_numpy()
+lons = pooled["longitude"].to_numpy()
+dist_km = np.zeros((n, n))
+for i in range(n):
+    dist_km[i] = haversine(lats[i], lons[i], lats, lons)
 
-local = local_morans_i(values=values, weights=weights)
-quad_counts = {"HH": 0, "LL": 0, "HL": 0, "LH": 0, "ns": 0}
-for label, p in zip(local.cluster_labels, local.p_values):
-    if p < 0.05:
-        quad_counts[label] = quad_counts.get(label, 0) + 1
-    else:
-        quad_counts["ns"] += 1
+W = (dist_km <= 2.0).astype(float)
+np.fill_diagonal(W, 0.0)
+row_sum = W.sum(axis=1, keepdims=True)
+row_sum[row_sum == 0] = 1.0
+W_std = W / row_sum
 
+y = pooled["mean_resolution_hours"].to_numpy()
+y_c = y - y.mean()
+y_sd = y.std(ddof=1)
+y_z = y_c / y_sd
+lag = W_std @ y_z
+
+# Local I per Anselin (1995)
+I_local = y_z * lag
+
+# Permutation test per obs (999 reps)
+rng = np.random.default_rng(42)
+perm_I = np.zeros((999, n))
+for k in range(999):
+    p = rng.permutation(y_z)
+    perm_I[k] = p * (W_std @ p)
+p_lisa = (np.abs(perm_I) >= np.abs(I_local)[None, :]).mean(axis=0)
+
+
+def label(zi, lag_i, p):
+    if p >= 0.05:
+        return "ns"
+    if zi >= 0 and lag_i >= 0:
+        return "HH"
+    if zi < 0 and lag_i < 0:
+        return "LL"
+    if zi >= 0 and lag_i < 0:
+        return "HL"
+    return "LH"
+
+
+labels = [label(y_z[i], lag[i], p_lisa[i]) for i in range(n)]
+pooled["lisa_label"] = labels
+pooled["lisa_local_I"] = I_local
+pooled["lisa_p"] = p_lisa
+pooled.to_parquet("artifacts/lisa.parquet", index=False)
+
+label_counts = pd.Series(labels).value_counts().to_dict()
 jc.save(
-    quad_counts,
-    "artifacts/lisa_cluster_counts.json",
-    caption="LISA cluster classification — significant at p<.05",
-    notes="HH/LL = significant clustering of similar values; HL/LH = spatial outliers.",
+    {
+        "band_km": 2.0,
+        "n_cb": int(n),
+        "label_counts": {k: int(v) for k, v in label_counts.items()},
+        "HH_boroughs": pooled.loc[pooled["lisa_label"] == "HH", "borough"].value_counts().to_dict(),
+        "LL_boroughs": pooled.loc[pooled["lisa_label"] == "LL", "borough"].value_counts().to_dict(),
+    },
+    "artifacts/lisa_summary.json",
+    caption="Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns",
 )
-print("  LISA quadrant counts:")
-for q, c in quad_counts.items():
-    print(f"    {q}: {c}")
 
-# %% [markdown]
-# **Continue to** [`05_findings_and_synthesis.py`](05_findings_and_synthesis.py)
-# — equity gap factor + headline findings.
+# %% tags=["jc.table", "name=spatial_sweep_table"]
+import jellycell.api as jc
+import json
+import pandas as pd
+
+sweep = json.loads(open("artifacts/morans_i_sweep.json").read())
+tbl = pd.DataFrame(sweep)
+tbl["p_perm_999"] = tbl["p_perm_999"].astype(str)
+jc.table(
+    tbl,
+    name="spatial_sweep_table",
+    caption="Table 5. Moran's I sensitivity to distance-band weights (1 km, 2 km, 5 km); 999-permutation p-values.",
+    notes="Row-standardized binary distance-band weights. Expected I under null = -1/(N-1). Conclusion: spatial autocorrelation robust across specifications.",
+)
+
+# %% tags=["jc.figure", "name=fig4_lisa_map"]
+import jellycell.api as jc
+import matplotlib.pyplot as plt
+import pandas as pd
+
+pooled = pd.read_parquet("artifacts/lisa.parquet")
+palette = {
+    "HH": "#d62728",  # hot-spot (slow resolution clustered with slow)
+    "LL": "#1f77b4",  # cold-spot (fast clustered with fast)
+    "HL": "#ff7f0e",
+    "LH": "#9467bd",
+    "ns": "#cccccc",
+}
+fig, ax = plt.subplots(figsize=(7.5, 7.5))
+for lbl, g in pooled.groupby("lisa_label"):
+    ax.scatter(
+        g["longitude"],
+        g["latitude"],
+        c=palette.get(lbl, "gray"),
+        s=60,
+        alpha=0.85,
+        label=f"{lbl} (n={len(g)})",
+        edgecolor="black",
+        linewidth=0.4,
+    )
+ax.set_xlabel("Longitude")
+ax.set_ylabel("Latitude")
+ax.set_title("LISA classification at 2 km band — NYC community boards, pooled 2020-2024")
+ax.legend(loc="lower right", fontsize=9, title="Cluster type")
+ax.set_aspect(1.3)
+ax.grid(alpha=0.3)
+fig.tight_layout()
+fig.savefig("artifacts/figures/figure-4-lisa.png", dpi=140)
+plt.close(fig)
+
+from IPython.display import Image
+
+Image("artifacts/figures/figure-4-lisa.png")

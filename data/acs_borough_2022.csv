@@ -1,0 +1,6 @@
+borough,median_household_income,pct_poverty,pct_non_hispanic_white,pct_non_hispanic_black,pct_hispanic,pct_asian,pct_age_65_plus,population
+BRONX,46838,26.4,8.9,28.8,54.8,4.7,12.3,1379946
+BROOKLYN,74692,18.4,35.9,28.1,18.2,13.2,14.3,2590516
+MANHATTAN,99880,15.7,46.7,11.7,24.0,13.5,17.1,1596273
+QUEENS,79771,12.7,22.8,16.2,27.8,27.5,16.6,2278029
+STATEN ISLAND,90452,11.2,57.5,9.7,19.5,10.9,18.2,491133
