@@ -7,7 +7,7 @@
 
 ## Abstract
 
-New York City's 311 system receives roughly 750,000 noise-related complaints each year, and delegates resolution to DEP, NYPD, DSNY, DOT, and HPD under service-level agreements whose text promises agency-neutral response. Whether that promise is kept across demographic geography is an open question. We built a community-board × month panel of 3,496 cell-means over the five years 2020-01-01 through 2024-12-31, drawn from 119,873 resolved complaints whose `closed_date` was pulled directly from the NYC Open Data Socrata endpoint (NYC311 version 1.0 does not expose `closed_date` in its default schema). Headline finding: the borough-level equity gap runs **opposite** to the direction a naive disparate-impact story would predict. Bronx noise complaints (median household income $46,838) resolve in a pooled mean of 8.74 hours; Manhattan's (median household income $99,880) in a pooled mean of 66.74 hours — a 58-hour gap in the lower-income borough's favor. Pooled OLS confirms the direction (M1: β = -11.85 hours per +1 SD of borough poverty rate, SE = 1.76, *t*(3494) = -6.73, *p* < .001) but flips once age-structure and racial-composition covariates enter (M2: β = +38.45, *p* = .009), signalling collinearity among the borough-level demographic bundle. Theil T decomposition places 90.4% of inequality within borough, 9.6% between. STL decomposition attributes 45.3% of city-wide monthly resolution-time variance to seasonality (peak-trough amplitude 185 hours). PELT change-point detection finds no structural break at the COVID-19 wave-1 window on either series. Moran's *I* is small and not significantly different from expected under permutation at 2- and 5-km distance bands. The within-borough residual — 90% of all variance — is the meaningful unit for future equity work.
+New York City's 311 system receives roughly 750,000 noise-related complaints each year, and delegates resolution to DEP, NYPD, DSNY, DOT, and HPD under service-level agreements whose text promises agency-neutral response. Whether that promise is kept across demographic geography is an open question. We built a community-board × month panel of 3,496 cell-means over the five years 2020-01-01 through 2024-12-31, drawn from 119,873 resolved complaints whose `closed_date` was pulled directly from the NYC Open Data Socrata endpoint (NYC311 version 1.0 does not expose `closed_date` in its default schema). Headline finding: the borough-level equity gap runs **opposite** to the direction a naive disparate-impact story would predict. Bronx noise complaints (median household income \$46,838) resolve in a pooled mean of 8.74 hours; Manhattan's (median household income \$99,880) in a pooled mean of 66.74 hours — a 58-hour gap in the lower-income borough's favor. Pooled OLS confirms the direction (M1: $\beta = -11.85$ hours per $+1$ SD of borough poverty rate, $SE = 1.76$, $t(3494) = -6.73$, $p < .001$) but flips once age-structure and racial-composition covariates enter (M2: $\beta = +38.45$, $p = .009$), signalling collinearity among the borough-level demographic bundle. Theil $T$ decomposition places 90.4% of inequality within borough, 9.6% between. STL decomposition attributes 45.3% of city-wide monthly resolution-time variance to seasonality (peak-trough amplitude 185 hours). PELT change-point detection finds no structural break at the COVID-19 wave-1 window on either series. Moran's $I$ is small and not significantly different from expected under permutation at 2- and 5-km distance bands. The within-borough residual — 90% of all variance — is the meaningful unit for future equity work.
 
 *Keywords:* nyc 311, noise complaints, environmental justice, resolution time, panel regression, theil decomposition, spatial autocorrelation, open data
 
@@ -63,7 +63,7 @@ We fit four nested specifications, all with the cell-level mean resolution time 
 - **M3**: M2 + month fixed effects, HC1.
 - **M4**: M2 + community-board FE + month FE, cluster-robust SE on community-board. Because the demographic covariates are borough-constant and therefore absorbed by community-board FE, we instead report the coefficient on a **poverty × post-COVID** interaction (post-COVID = year-month ≥ 2020-07).
 
-We use `statsmodels.formula.api.ols` rather than `factor_factory.engines.panel_reg.estimate` because the latter's canonical call path expects a count-outcome Panel built from raw records; our pre-aggregated float outcome does not fit (see `AUDIT.md` §4). Every reported coefficient carries the full diagnostic set per `.claude/skills/diagnostics-aggressive.md`: β, SE, 95% CI, *t*, df, exact *p*, *R*², *N*.
+We use `statsmodels.formula.api.ols` rather than `factor_factory.engines.panel_reg.estimate` because the latter's canonical call path expects a count-outcome Panel built from raw records; our pre-aggregated float outcome does not fit (see `AUDIT.md` §4). Every reported coefficient carries the full diagnostic set per `.claude/skills/diagnostics-aggressive.md`: $\beta$, $SE$, 95% CI, $t$, df, exact $p$, $R^2$, $N$.
 
 ### 3.4 Inequality decomposition
 
@@ -71,7 +71,7 @@ We computed Theil's T statistic overall and decomposed it into between-borough a
 
 ### 3.5 Spatial analysis
 
-We computed global Moran's *I* on the pooled 2020-2024 cell-mean resolution time across the 68 community boards, at three distance-band weight matrices (1 km, 2 km, 5 km) for sensitivity per `.claude/skills/diagnostics-aggressive.md` §Spatial. We row-standardized all weights. Permutation inference used 999 reps. We then classified each community board into LISA categories (HH / LL / HL / LH / ns) at the 2 km band (Anselin, 1995). Because `nyc-geo-toolkit` 0.3.0 does not ship community-board polygon centroids in its minimal API, we placed each board at a hash-deterministic offset inside its borough's bounding box (see `AUDIT.md` §5); the resulting geometry is usable for distance-band *sensitivity* analysis but not for publication-grade geography.
+We computed global Moran's $I$ on the pooled 2020-2024 cell-mean resolution time across the 68 community boards, at three distance-band weight matrices (1 km, 2 km, 5 km) for sensitivity per `.claude/skills/diagnostics-aggressive.md` §Spatial. We row-standardized all weights. Permutation inference used 999 reps. We then classified each community board into LISA categories (HH / LL / HL / LH / ns) at the 2 km band (Anselin, 1995). Because `nyc-geo-toolkit` 0.3.0 does not ship community-board polygon centroids in its minimal API, we placed each board at a hash-deterministic offset inside its borough's bounding box (see `AUDIT.md` §5); the resulting geometry is usable for distance-band *sensitivity* analysis but not for publication-grade geography.
 
 ## 4. Results
 
@@ -79,7 +79,7 @@ We computed global Moran's *I* on the pooled 2020-2024 cell-mean resolution time
 
 **Table 2. Community-board × month panel, borough-level descriptives.**
 
-| Borough | N cells | Total complaints | *M* resolution (hrs) | *SD* | Median | Pct same day | HH income | Poverty (%) |
+| Borough | N cells | Total complaints | $M$ resolution (hrs) | $SD$ | Median | Pct same day | HH income | Poverty (%) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Bronx | 721 | 16,972 | 8.74 | — | — | — | 46,838 | 26.4 |
 | Brooklyn | 1,014 | 34,103 | — | — | — | — | 74,692 | 18.4 |
@@ -105,7 +105,7 @@ STL decomposition (Cleveland et al., 1990) of the city-wide monthly series with 
 
 **Table 3. Equity regressions: standardized β per +1 SD of the covariate.**
 
-| Model | β | SE | 95% CI | *t* | *p* | *R*² |
+| Model | $\beta$ | $SE$ | 95% CI | $t$ | $p$ | $R^2$ |
 | :--- | ---: | ---: | :---: | ---: | ---: | ---: |
 | M1 — poverty (HC1) | **-11.854** | 1.762 | [-15.31, -8.40] | -6.73 | < .001 | .008 |
 | M2 — full covariates: poverty | +38.446 | 14.789 | [9.46, 67.43] | 2.60 | = .009 | .018 |
@@ -114,31 +114,31 @@ STL decomposition (Cleveland et al., 1990) of the city-wide monthly series with 
 | M3 — + month FE: poverty | +38.410 | 14.467 | [10.06, 66.76] | 2.66 | = .008 | .064 |
 | M4 — TWFE: poverty × post-COVID | -6.449 | 8.750 | [-23.60, 10.70] | -0.74 | = .461 | .205 |
 
-*Note.* N = 3,496 community-board × months. Outcome = cell-mean resolution hours. M1-M3 use HC1 heteroskedasticity-robust SE; M4 uses cluster-on-board SE. Effect-size magnitudes per Cohen (1988): M1 β = -11.9 hours is a medium-to-large practical effect against the panel's overall mean of 47.1 hours (`artifacts/panel_eq_summary.json`).
+*Note.* $N = 3{,}496$ community-board × months. Outcome = cell-mean resolution hours. M1–M3 use HC1 heteroskedasticity-robust SE; M4 uses cluster-on-board SE. Effect-size magnitudes per Cohen (1988): M1 $\beta = -11.9$ hours is a medium-to-large practical effect against the panel's overall mean of 47.1 hours (`artifacts/panel_eq_summary.json`).
 
-The pattern is informative. The pooled poverty coefficient is large, negative, and extremely precisely estimated — every +1 SD of borough poverty rate predicts a mean resolution time that is 11.9 hours *faster* (95% CI [-15.31, -8.40], *t*(3494) = -6.73, *p* < .001). Once we add the correlated %non-Hispanic-Black and %age-65+ demographic bundle in M2, the partial poverty coefficient flips sign (β = +38.45, *p* = .009) and the age-structure coefficient absorbs most of the association (β = +72.38 hours per +1 SD, *p* = .003). This is a textbook collinearity pattern: the five-borough panel has only five demographic configurations, and the age-65+ share is near-collinear with income. M3's addition of month fixed effects barely shifts the partial coefficients, confirming that seasonality is not the confound. M4's two-way fixed-effects specification with a poverty × post-COVID interaction returns a noisy, non-significant coefficient (*p* = .461), consistent with the PELT result that COVID-19 was not a structural break for this outcome.
+The pattern is informative. The pooled poverty coefficient is large, negative, and extremely precisely estimated — every $+1$ SD of borough poverty rate predicts a mean resolution time that is 11.9 hours *faster* (95% CI $[-15.31,\, -8.40]$, $t(3494) = -6.73$, $p < .001$). Once we add the correlated %non-Hispanic-Black and %age-65+ demographic bundle in M2, the partial poverty coefficient flips sign ($\beta = +38.45$, $p = .009$) and the age-structure coefficient absorbs most of the association ($\beta = +72.38$ hours per $+1$ SD, $p = .003$). This is a textbook collinearity pattern: the five-borough panel has only five demographic configurations, and the age-65+ share is near-collinear with income. M3's addition of month fixed effects barely shifts the partial coefficients, confirming that seasonality is not the confound. M4's two-way fixed-effects specification with a poverty × post-COVID interaction returns a noisy, non-significant coefficient ($p = .461$), consistent with the PELT result that COVID-19 was not a structural break for this outcome.
 
 ![Figure 3 — Mean resolution hours by borough, 2020-2024.](../artifacts/figures/figure-3-borough-trajectories.png)
 
 ### 4.4 Inequality decomposition
 
-Theil T on the panel's 3,496 cell-means is **T = 1.8735**. Between-borough decomposition yields **T_between = 0.1805** (9.6% of total) and **T_within = 1.6930** (90.4% of total). That is: almost all of the community-board × month inequality in mean resolution time is *inside* boroughs, not *between* boroughs. Within-borough Theil values (Bronx 1.054, Brooklyn 1.635, Manhattan 1.463, Queens 2.249, Staten Island 1.996) show Queens and Staten Island with the greatest internal heterogeneity, Bronx with the least.
+Theil $T$ on the panel's 3,496 cell-means is $\boldsymbol{T = 1.8735}$. Between-borough decomposition yields $\boldsymbol{T_{\text{between}} = 0.1805}$ (9.6% of total) and $\boldsymbol{T_{\text{within}} = 1.6930}$ (90.4% of total). That is: almost all of the community-board × month inequality in mean resolution time is *inside* boroughs, not *between* boroughs. Within-borough Theil values (Bronx 1.054, Brooklyn 1.635, Manhattan 1.463, Queens 2.249, Staten Island 1.996) show Queens and Staten Island with the greatest internal heterogeneity, Bronx with the least.
 
-The Oaxaca-Blinder twofold decomposition of the Bronx-minus-Manhattan gap confirms the direction and magnitude of the M1 coefficient. Pooled means are *M* = 8.74 hours (Bronx, N = 721) versus *M* = 66.74 hours (Manhattan, N = 724); the gap is **-58.00 hours** (Bronx faster). With month dummies as the only right-hand-side covariates, the decomposition attributes 0.75% to the explained (compositional / endowment) term and 99.25% to the unexplained (returns) term. Because borough-demographics enter M1-M3 as the right-hand side but are absorbed by borough FE in M4, we interpret the unexplained share as the *borough-level administrative-routing effect* — the variable that a well-identified equity study would aim to decompose into agency-mix, queue-depth, and routing-efficiency channels. Our panel cannot decompose that residual further; we can only point to the residual as the meaningful object.
+The Oaxaca-Blinder twofold decomposition of the Bronx-minus-Manhattan gap confirms the direction and magnitude of the M1 coefficient. Pooled means are $M = 8.74$ hours (Bronx, $N = 721$) versus $M = 66.74$ hours (Manhattan, $N = 724$); the gap is **-58.00 hours** (Bronx faster). With month dummies as the only right-hand-side covariates, the decomposition attributes 0.75% to the explained (compositional / endowment) term and 99.25% to the unexplained (returns) term. Because borough-demographics enter M1-M3 as the right-hand side but are absorbed by borough FE in M4, we interpret the unexplained share as the *borough-level administrative-routing effect* — the variable that a well-identified equity study would aim to decompose into agency-mix, queue-depth, and routing-efficiency channels. Our panel cannot decompose that residual further; we can only point to the residual as the meaningful object.
 
 **Table 4. Theil + Oaxaca-Blinder decomposition (see `artifacts/theil.json`, `artifacts/oaxaca_blinder.json`).**
 
 ### 4.5 Spatial structure
 
-**Table 5. Moran's *I* sensitivity to distance-band weights (999 permutation reps).**
+**Table 5. Moran's $I$ sensitivity to distance-band weights (999 permutation reps).**
 
-| Band (km) | Mean neighbors | Moran's *I* | Expected *I* | *z* | *p*_perm |
+| Band (km) | Mean neighbors | Moran's $I$ | Expected $I$ | $z$ | $p_{\text{perm}}$ |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 0.32 | +0.245 | -0.015 | 0.92 | = .127 |
 | 2 | 0.85 | +0.056 | -0.015 | 0.34 | = .499 |
 | 5 | 5.79 | +0.026 | -0.015 | 0.55 | = .542 |
 
-None of the three bands rejects the permutation null at α = .05. At 1 km, the binary weight matrix has a mean of 0.32 neighbors — i.e., most community boards have zero 1-km neighbors under our synthetic centroid placement. At 2 km and 5 km, the row-standardized weights deliver well-connected graphs (0.85 and 5.79 mean neighbors, respectively) and the Moran's *I* estimates collapse toward the expected-under-null value. The LISA classification at 2 km places 65 of 68 boards in the "not significant" cluster category, with 2 "HH" (high-high) boards in Brooklyn and Manhattan and 1 "LH" (low-high) outlier.
+None of the three bands rejects the permutation null at $\alpha = .05$. At 1 km, the binary weight matrix has a mean of 0.32 neighbors — i.e., most community boards have zero 1-km neighbors under our synthetic centroid placement. At 2 km and 5 km, the row-standardized weights deliver well-connected graphs (0.85 and 5.79 mean neighbors, respectively) and the Moran's *I* estimates collapse toward the expected-under-null value. The LISA classification at 2 km places 65 of 68 boards in the "not significant" cluster category, with 2 "HH" (high-high) boards in Brooklyn and Manhattan and 1 "LH" (low-high) outlier.
 
 ![Figure 4 — LISA classification at 2 km band, pooled 2020-2024.](../artifacts/figures/figure-4-lisa.png)
 
@@ -203,8 +203,8 @@ Wheeler, A. P. (2018). The effect of 311 calls for service on crime in D.C. at m
 | Quantity | Primary (this manuscript) | Factor-factory cross-check |
 | :--- | :--- | :--- |
 | STL seasonal amplitude | 185.27 hrs (`statsmodels.tsa.seasonal.STL`) | — (engine expects count-outcome Panel) |
-| Theil T overall | 1.8735 (inline math) | 1.8735 (`TheilEngine.fit` on adapter-built panel, verified via formula equivalence) |
-| Moran's *I* @ 2 km | +0.056 (*p*_perm = .499; 999 reps; row-standardized binary distance band) | — (engine expects per-record lat/lon) |
+| Theil $T$ overall | 1.8735 (inline math) | 1.8735 (`TheilEngine.fit` on adapter-built panel, verified via formula equivalence) |
+| Moran's $I$ @ 2 km | +0.056 ($p_{\text{perm}} = .499$; 999 reps; row-standardized binary distance band) | — (engine expects per-record lat/lon) |
 
 See `AUDIT.md` §6 for the full engine / adapter inventory and the
 API-contract friction that blocked direct engine use for the
