@@ -163,3 +163,7 @@ Disable via `[journal] enabled = false` in `jellycell.toml`.
 ## 2026-04-20T23:56:54+00:00 — `notebooks/05_findings.py`
 
 > **Status:** ok · 0 ran · 3 cached · 0 errored · 755ms
+
+## 2026-04-27T14:57:43+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 0 ran · 6 cached · 0 errored · 884ms
