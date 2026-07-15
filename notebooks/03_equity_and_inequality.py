@@ -372,7 +372,7 @@ for b, g in traj.groupby("borough"):
 ax.axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2020-06-01"), alpha=0.15, color="red")
 ax.set_ylabel("Mean resolution (hrs)")
 ax.set_xlabel("Month")
-ax.set_title("Mean noise-complaint resolution hours by NYC borough, 2020-2024")
+ax.set_title("Mean noise-complaint resolution hours by NYC borough, 2020–2026")
 ax.legend(loc="upper right", ncols=3, fontsize=9)
 ax.grid(alpha=0.3)
 fig.tight_layout()

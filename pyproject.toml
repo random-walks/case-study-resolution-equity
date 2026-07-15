@@ -1,0 +1,27 @@
+[project]
+name = "case-study-resolution-equity"
+version = "1.0.0"
+description = "NYC 311 noise-complaint resolution-time equity across demographic geography (jellycell + factor-factory + nyc311)"
+requires-python = ">=3.12"
+dependencies = [
+  "pandas>=2.2",
+  "pyarrow>=18",
+  "jellycell[server]>=1.4.0,<2",
+  "factor-factory[did,spatial,inequality,changepoint,stl]>=1.0.2,<2",
+  "nyc311[stats,spatial,dataframes,tearsheets]>=1.0.2,<2",
+  "nyc-geo-toolkit[spatial,dataframes]>=0.4,<0.5",
+  "geopandas>=1.0",
+  "shapely>=2.0",
+  "matplotlib>=3.8",
+  "seaborn>=0.13",
+  "statsmodels>=0.14",
+  # direct imports in notebooks (STL/PELT auxiliaries)
+  "ruptures",
+  "sktime",
+]
+
+[tool.uv]
+package = false
+
+[tool.jellycell]
+project = "case-study-resolution-equity"

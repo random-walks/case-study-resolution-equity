@@ -1,15 +1,25 @@
-# jellycell cache (content-addressed; reproducible, too big to commit)
-.jellycell/cache
-.jellycell/checkpoints
-
-# rendered HTML catalogue (regenerate via `pnpm showcase:render`)
+# jellycell outputs (regenerate via `uv run jellycell run`/`render`)
 site/
+.jellycell/
+journal.md
 
-# Socrata CSV cache (regenerate via notebook 01)
-# note: no trailing slash so symlinks-to-dirs also match (see jellycell #15 note)
-data/cache
+# data caches (rebuilt from Socrata on first run)
 data/cache/
+data/raw/
+!data/README.md
 
 # python
+.venv/
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+
+# editor + OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# secrets
+.env
+.env.local

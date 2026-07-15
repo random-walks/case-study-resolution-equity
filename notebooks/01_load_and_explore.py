@@ -6,7 +6,7 @@
 # %% [markdown]
 # # 01 — Load and explore
 #
-# Fetch NYC 311 noise complaints (2020-01-01 through 2024-12-31) via
+# Fetch NYC 311 noise complaints (2020-01-01 through 2026-06-30) via
 # `nyc311.pipeline.bulk_fetch` (v1.0.1+ ships `closed_date` in the
 # default `$select`, closing the previous Socrata-bypass workaround).
 #
@@ -34,7 +34,7 @@
 # slices** and page inside each slice with `$limit=5000`. First run:
 # ~1-2 minutes.
 #
-# Output: `data/cache/noise_d1_2020_2024.parquet` + sidecar
+# Output: `data/cache/noise_d1_2020_2026.parquet` + sidecar
 # `.meta.json` — the analysis panel for notebooks 02-05.
 
 # %% tags=["jc.load", "name=raw_records"]
@@ -48,8 +48,8 @@ from nyc311.pipeline import bulk_fetch
 
 CACHE_DIR = pathlib.Path("data/cache")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-ANALYSIS_CACHE = CACHE_DIR / "noise_d1_2020_2024.parquet"
-META_PATH = CACHE_DIR / "noise_d1_2020_2024.parquet.meta.json"
+ANALYSIS_CACHE = CACHE_DIR / "noise_d1_2020_2026.parquet"
+META_PATH = CACHE_DIR / "noise_d1_2020_2026.parquet.meta.json"
 BULK_CACHE = CACHE_DIR / "bulk"  # per-borough CSVs land here
 
 if ANALYSIS_CACHE.exists():
@@ -64,7 +64,7 @@ else:
                          "Noise - Helicopter", "Noise - House of Worship",
                          "Noise - Park", "Noise"),
         start_date="2020-01-01",
-        end_date="2024-12-31",
+        end_date="2026-06-30",
         cache_dir=BULK_CACHE,
         on_progress=lambda borough, n, total: print(f"  {borough}: {n:,} rows", flush=True),
     )
@@ -88,7 +88,7 @@ else:
             {
                 "source": "NYC Open Data — 311 Service Requests (erm2-nwe9)",
                 "fetcher": "nyc311.pipeline.bulk_fetch (v1.0.1+, ships closed_date in default $select)",
-                "filter": "complaint_type LIKE 'Noise%' AND created_date.day == 1, 2020-01-01 .. 2024-12-31",
+                "filter": "complaint_type LIKE 'Noise%' AND created_date.day == 1, 2020-01-01 .. 2026-06-30",
                 "n_rows_full_population": int(len(full)),
                 "n_rows_day1_sample": int(len(records)),
                 "sample_pct": round(100 * len(records) / len(full), 2),
@@ -111,7 +111,7 @@ jc.save(
         "pct_closed": round(100 * records["closed_date"].notna().mean(), 2),
     },
     "artifacts/raw_records_summary.json",
-    caption=f"Loaded {len(records):,} NYC 311 noise-complaint records (days 1-3 of each month, 2020-2024)",
+    caption=f"Loaded {len(records):,} NYC 311 noise-complaint records (day 1 of each month, 2020–2026)",
 )
 
 # %% tags=["jc.step", "name=clean_records", "deps=raw_records"]
@@ -188,7 +188,7 @@ jc.save(
         "mean_cells_per_month": round(float(len(panel_df) / panel_df["year_month"].nunique()), 1),
     },
     "artifacts/panel_summary.json",
-    caption=f"Community-board × month panel: {len(panel_df):,} cells across 60 months",
+    caption=f"Community-board × month panel: {len(panel_df):,} cells across {panel_df["year_month"].nunique()} months",
 )
 
 # %% tags=["jc.table", "name=borough_descriptive"]
@@ -222,7 +222,7 @@ desc["median_household_income"] = desc["median_household_income"].astype(str)
 jc.table(
     desc,
     name="borough_descriptive",
-    caption="Table 1. Community-board × month panel descriptives by NYC borough (2020-2024 Noise complaints, days 1-3 sample).",
+    caption="Table 1. Community-board × month panel descriptives by NYC borough (2020–2026 Noise complaints, day-1 sample).",
     notes="ACS 5-year (2018-2022) median household income and poverty rate shown per borough. Resolution-time SDs indicate between-board heterogeneity within borough.",
 )
 
@@ -249,7 +249,7 @@ fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
 ax1.plot(monthly["year_month_date"], monthly["mean_resolution_hours"], color="#1f77b4", linewidth=1.4)
 ax1.axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2020-06-01"), alpha=0.15, color="red", label="COVID-19 wave 1")
 ax1.set_ylabel("Mean resolution (hrs)")
-ax1.set_title("NYC 311 noise-complaint resolution time, 2020-2024 (city-wide, volume-weighted)")
+ax1.set_title("NYC 311 noise-complaint resolution time, 2020–2026 (city-wide, volume-weighted)")
 ax1.legend(loc="upper right", fontsize=9)
 ax1.grid(alpha=0.3)
 

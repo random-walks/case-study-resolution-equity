@@ -186,7 +186,7 @@ tbl = pd.DataFrame(rows, columns=["statistic", "value"])
 jc.table(
     tbl,
     name="stl_components_table",
-    caption="Table 2. STL decomposition + PELT change-points, city-wide 2020-2024.",
+    caption="Table 2. STL decomposition + PELT change-points, city-wide 2020–2026.",
     notes="STL run with period=12, robust; variance shares sum to 1 by construction.",
 )
 
@@ -218,7 +218,7 @@ for ax, (col, lbl), c in zip(axes, components, colors):
 for cp_date in cp["resolution_hours_changepoints"]:
     axes[0].axvline(pd.Timestamp(cp_date + "-01"), color="red", alpha=0.6, linestyle=":", linewidth=1)
 
-axes[0].set_title("STL decomposition — NYC noise-complaint resolution hours (2020-2024)")
+axes[0].set_title("STL decomposition — NYC noise-complaint resolution hours (2020–2026)")
 axes[-1].set_xlabel("Month")
 fig.tight_layout()
 fig.savefig("artifacts/figures/figure-2-stl.png", dpi=140)

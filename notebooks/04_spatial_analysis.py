@@ -10,7 +10,7 @@
 # geotagged points. Two questions:
 #
 # 1. **Is the resolution-time equity gap spatially clustered?** We
-#    compute global Moran's *I* on the pooled 2020-2024 cell-mean
+#    compute global Moran's *I* on the pooled full-window cell-mean
 #    resolution time, at three distance-band weight matrices
 #    (1 km, 2 km, 5 km) for sensitivity per
 #    `.claude/skills/diagnostics-aggressive.md` §Spatial.
@@ -32,7 +32,7 @@ import pandas as pd
 np.random.seed(42)
 panel_df = pd.read_parquet("artifacts/panel.parquet")
 
-# Pool 2020-2024 per CB: weighted mean of monthly resolutions by complaint count
+# Pool the full window per CB: weighted mean of monthly resolutions by complaint count
 pooled = (
     panel_df.groupby(["community_board", "borough"])
     .apply(
@@ -310,7 +310,7 @@ for lbl, g in pooled.groupby("lisa_label"):
     )
 ax.set_xlabel("Longitude")
 ax.set_ylabel("Latitude")
-ax.set_title("LISA classification at 2 km band — NYC community boards, pooled 2020-2024")
+ax.set_title("LISA classification at 2 km band — NYC community boards, pooled 2020–2026")
 ax.legend(loc="lower right", fontsize=9, title="Cluster type")
 ax.set_aspect(1.3)
 ax.grid(alpha=0.3)

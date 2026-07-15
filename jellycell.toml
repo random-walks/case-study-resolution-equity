@@ -1,5 +1,5 @@
 [project]
-name = "showcase-resolution-equity"
+name = "case-study-resolution-equity"
 
 [paths]
 notebooks = "notebooks"

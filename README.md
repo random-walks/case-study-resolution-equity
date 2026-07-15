@@ -1,24 +1,24 @@
-# showcase-resolution-equity
+# case-study-resolution-equity
 
-Five-year equity audit of NYC 311 noise-complaint resolution times
-(2020-01-01 → 2024-12-31). Uses `factor-factory` for STL + changepoint
+Equity audit of NYC 311 noise-complaint resolution times
+(2020-01-01 → 2026-06-30). Uses `factor-factory` for STL + changepoint
 + inequality decomposition, `statsmodels` for the panel regressions,
 and a hand-rolled distance-band Moran's *I* / LISA for spatial
 sensitivity analysis.
 
 ## Run it
 
-```bash
-# from repo root
-pnpm showcase:run showcase-resolution-equity notebooks/01_load_and_explore.py
-pnpm showcase:run showcase-resolution-equity notebooks/02_temporal_analysis.py
-pnpm showcase:run showcase-resolution-equity notebooks/03_equity_and_inequality.py
-pnpm showcase:run showcase-resolution-equity notebooks/04_spatial_analysis.py
-pnpm showcase:run showcase-resolution-equity notebooks/05_findings.py
+> Standalone repo since 2026-07 — extracted with full history from
+> `blaise-website` `packages/python-showcase/`. The published post at
+> <https://blaiseoss.com/posts/resolution-equity> is generated from
+> `manuscripts/MANUSCRIPT.md` by the blaise-dev-workspace sync
+> (`scripts/sync-case-study.sh resolution`); never edit the MDX directly.
 
-pnpm showcase:render showcase-resolution-equity
-pnpm showcase:lint   showcase-resolution-equity
-pnpm showcase:view   showcase-resolution-equity   # http://127.0.0.1:5180
+```bash
+uv sync
+for nb in notebooks/[0-9]*.py; do uv run jellycell run "$nb"; done
+uv run jellycell render
+uv run jellycell lint
 ```
 
 First run: ~95 seconds of Socrata fetch on notebook 01, plus <5 s
