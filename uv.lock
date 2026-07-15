@@ -164,7 +164,7 @@ requires-dist = [
     { name = "jellycell", extras = ["server"], specifier = ">=1.4.0,<2" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "nyc-geo-toolkit", extras = ["spatial", "dataframes"], specifier = ">=0.4,<0.5" },
-    { name = "nyc311", extras = ["stats", "spatial", "dataframes", "tearsheets"], specifier = ">=1.0.2,<2" },
+    { name = "nyc311", extras = ["stats", "spatial", "dataframes", "tearsheets"], specifier = ">=1.0.4,<2" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pyarrow", specifier = ">=18" },
     { name = "ruptures" },
@@ -1720,15 +1720,15 @@ spatial = [
 
 [[package]]
 name = "nyc311"
-version = "1.0.3"
+version = "1.0.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "factor-factory" },
     { name = "nyc-geo-toolkit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/61/401b3fd18c16e16b51750d2f86fc1f009c9fb67a78a3d03620d322f2a25a/nyc311-1.0.3.tar.gz", hash = "sha256:4e975bede2fbd8c546008ce58b49a57775618a2fb7a956d649ce811c84bae204", size = 14124010, upload-time = "2026-04-21T16:13:15.994Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/5e/5521a0420f073675ad1709548d40cbc07d95f599e4645500382372a7caae/nyc311-1.0.4.tar.gz", hash = "sha256:471ebce7cd69bfeb2a3d9f6e026f918526d58e0846ebc16752b5e23e78213c37", size = 14126449, upload-time = "2026-07-15T22:18:48.812Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/10/c9753295fb9c4b9f94bde5974832b3078258ef62de86a6dbb538a4c2bec7/nyc311-1.0.3-py3-none-any.whl", hash = "sha256:6d9e7295684e83d27489c86cde3e675efdb3341d688b079298df9f64a898acf4", size = 121449, upload-time = "2026-04-21T16:13:14.279Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/a8/2c154c3d5f8a266e55e0de8a22e3970d8c723cbd864c59830920ae587652/nyc311-1.0.4-py3-none-any.whl", hash = "sha256:86660ad644cd74ae262e472f32841ca39f367cc0f061340419e93797917e2fb3", size = 122376, upload-time = "2026-07-15T22:18:47.158Z" },
 ]
 
 [package.optional-dependencies]

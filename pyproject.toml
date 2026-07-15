@@ -8,7 +8,10 @@ dependencies = [
   "pyarrow>=18",
   "jellycell[server]>=1.4.0,<2",
   "factor-factory[did,spatial,inequality,changepoint,stl]>=1.0.2,<2",
-  "nyc311[stats,spatial,dataframes,tearsheets]>=1.0.2,<2",
+  # 1.0.4 fixes the bulk_fetch CSV closed_date/timestamp regression
+  # (random-walks/nyc311#28) this analysis needs for hour-grain resolution
+  # time; the released 1.0.3 truncated timestamps to whole days.
+  "nyc311[stats,spatial,dataframes,tearsheets]>=1.0.4,<2",
   "nyc-geo-toolkit[spatial,dataframes]>=0.4,<0.5",
   "geopandas>=1.0",
   "shapely>=2.0",
