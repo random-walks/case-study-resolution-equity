@@ -12,7 +12,7 @@ cache = ".jellycell/cache"
 [run]
 kernel = "python3"
 subprocess = true
-timeout_seconds = 1800
+timeout_seconds = 5400
 
 [viewer]
 host = "127.0.0.1"
