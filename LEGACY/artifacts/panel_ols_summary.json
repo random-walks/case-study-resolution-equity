@@ -1,8 +1,0 @@
-{
-  "n_observations": 1224,
-  "n_entities": 51,
-  "n_periods": 24,
-  "r_squared": 0.0002,
-  "log_complaints_coef": -0.2467,
-  "log_complaints_p": 0.693
-}
