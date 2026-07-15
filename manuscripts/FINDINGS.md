@@ -4,41 +4,41 @@
 
 ## Pipeline
 
-- NYC 311 noise-complaint records fetched: **121,717** (day 1 of each month, 2020-01-01 → 2024-12-31)
-- Records with closed_date: **99.4%** of the pull
-- Usable panel (resolution time in (0 h, 365 d]): **119,873** complaints
-- Panel dimensions: **3,496 cells** across **68** community boards × **60** months
+- NYC 311 noise-complaint records fetched: **164,515** (day 1 of each month, 2020-01-01 → 2026-06-30)
+- Records with closed_date: **99.1%** of the pull
+- Usable panel (resolution time in (0 h, 365 d]): **161,862** complaints
+- Panel dimensions: **4,559 cells** across **69** community boards × **78** months
 
-- Median resolution time: **0.76 hours**
-- Mean resolution time: **35.88 hours**
-- 90th-percentile resolution time: **14.62 hours**
+- Median resolution time: **0.86 hours**
+- Mean resolution time: **39.06 hours**
+- 90th-percentile resolution time: **20.43 hours**
 
 ## Temporal structure
 
-- STL seasonal amplitude (peak - trough): **185.27 hours**
-- Seasonal share of variance: **0.453**
-- Peak month (1-12): **12**; trough month: **11**
+- STL seasonal amplitude (peak - trough): **139.71 hours**
+- Seasonal share of variance: **0.114**
+- Peak month (1-12): **12**; trough month: **9**
 - PELT change-points on resolution series: none
 - PELT change-points on volume series: none
 
 ## Equity regressions
 
-- **M1 (pooled OLS, poverty only, HC1):** β = **-11.854 hours** per +1 SD of borough poverty rate, SE = 1.762, 95% CI [-15.307, -8.401], *t* = -6.73, *p* < .001
-- **M2 (full demographics):** poverty β = **+38.446** (*p* = .009); %non-Hispanic Black β = **+22.434** (*p* = .059); %age-65+ β = **+72.377** (*p* = .003)
-- **M4 (TWFE, poverty × post-COVID, cluster-on-board SE):** β = **-6.449 hours** (*p* = .461)
+- **M1 (pooled OLS, poverty only, HC1):** β = **-12.652 hours** per +1 SD of borough poverty rate, SE = 1.954, 95% CI [-16.481, -8.823], *t* = -6.48, *p* < .001
+- **M2 (full demographics):** poverty β = **+49.385** (*p* = .004); %non-Hispanic Black β = **+34.616** (*p* = .018); %age-65+ β = **+94.929** (*p* < .001)
+- **M4 (TWFE, poverty × post-COVID, cluster-on-board SE):** β = **-7.248 hours** (*p* = .425)
 
 ## Inequality decomposition
 
-- Theil T (overall): **1.8735**
-- Between-borough share: **9.6%**
-- Within-borough share: **90.4%**
-- Oaxaca-Blinder (Bronx - Manhattan) gap: **-58.00 hours**
-- Unexplained (returns) share: 99.2%
+- Theil T (overall): **2.0878**
+- Between-borough share: **8.7%**
+- Within-borough share: **91.3%**
+- Oaxaca-Blinder (Bronx - Manhattan) gap: **-64.62 hours**
+- Unexplained (returns) share: 100.5%
 
 ## Spatial
 
-- Moran's *I* @ 1 km: **+0.245**; @ 2 km: **+0.056** (*p*_perm = .498); @ 5 km: **+0.026**
-- LISA cluster counts (2 km band): HH = 2; LL = 0; HL = 0; LH = 1; ns = 65
+- Moran's *I* @ 1 km: **undefined (no CB pairs in band)**; @ 2 km: **+0.102** (*p*_perm = .380); @ 5 km: **+0.107**
+- LISA cluster counts (2 km band): HH = 0; LL = 0; HL = 0; LH = 0; ns = 59
 
 ## Citation
 

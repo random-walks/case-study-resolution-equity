@@ -66,6 +66,7 @@ else:
         start_date="2020-01-01",
         end_date="2026-06-30",
         cache_dir=BULK_CACHE,
+        page_size=50_000,
         on_progress=lambda borough, n, total: print(f"  {borough}: {n:,} rows", flush=True),
     )
     print(f"Fetched {len(csv_paths)} per-borough CSVs")
@@ -99,6 +100,12 @@ else:
         )
         + "\n",
     )
+
+# nyc311 >= 1.0.3 normalizes the Socrata community_board column to
+# community_district in its bulk CSVs; this analysis keeps the
+# 311-native name throughout (applies to both fresh and cached loads).
+if "community_board" not in records.columns and "community_district" in records.columns:
+    records = records.rename(columns={"community_district": "community_board"})
 
 jc.save(
     {

@@ -2,25 +2,25 @@
   {
     "band_km": 1.0,
     "mean_neighbors": 0.0,
-    "morans_i": NaN,
-    "expected_I": -0.0172,
-    "z": NaN,
-    "p_perm_999": 0.0
+    "morans_i": null,
+    "expected_I": null,
+    "z": null,
+    "p_perm_999": null
   },
   {
     "band_km": 2.0,
     "mean_neighbors": 0.44,
-    "morans_i": 0.1851,
+    "morans_i": 0.1015,
     "expected_I": -0.0172,
-    "z": 0.874,
-    "p_perm_999": 0.2062
+    "z": 0.438,
+    "p_perm_999": 0.3804
   },
   {
     "band_km": 5.0,
     "mean_neighbors": 5.9,
-    "morans_i": 0.1465,
+    "morans_i": 0.1073,
     "expected_I": -0.0172,
-    "z": 2.137,
-    "p_perm_999": 0.03
+    "z": 1.765,
+    "p_perm_999": 0.0551
   }
 ]

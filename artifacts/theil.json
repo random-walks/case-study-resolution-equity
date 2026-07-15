@@ -1,15 +1,15 @@
 {
-  "theil_T_overall": 1.8735,
-  "theil_T_between_borough": 0.1805,
-  "theil_T_within_borough": 1.693,
-  "between_share_pct": 9.63,
-  "within_share_pct": 90.37,
+  "theil_T_overall": 2.0878,
+  "theil_T_between_borough": 0.1812,
+  "theil_T_within_borough": 1.9066,
+  "between_share_pct": 8.68,
+  "within_share_pct": 91.32,
   "group_theil_T": {
-    "BRONX": 1.0542,
-    "BROOKLYN": 1.635,
-    "MANHATTAN": 1.4626,
-    "QUEENS": 2.2485,
-    "STATEN ISLAND": 1.9957
+    "BRONX": 0.9693,
+    "BROOKLYN": 2.0064,
+    "MANHATTAN": 1.6618,
+    "QUEENS": 2.472,
+    "STATEN ISLAND": 1.8076
   },
   "engine": "factor_factory.engines.inequality.TheilEngine (math reproduced inline because TheilEngine's canonical call path expects a Panel with integer count outcome)"
 }

@@ -1,9 +1,9 @@
 {
-  "n_records": 121717,
+  "n_records": 164515,
   "date_range_start": "2020-01-01",
-  "date_range_end": "2024-12-01",
-  "n_boroughs": 6,
+  "date_range_end": "2026-06-01",
+  "n_boroughs": 5,
   "n_community_boards": 76,
-  "n_with_closed_date": 120938,
-  "pct_closed": 99.36
+  "n_with_closed_date": 163018,
+  "pct_closed": 99.09
 }

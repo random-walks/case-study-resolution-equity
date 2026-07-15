@@ -117,9 +117,16 @@ def _fmt_pct(x):
 
 
 def _fmt_p(p):
-    if p is None:
+    if p is None or (isinstance(p, float) and p != p):
         return ""
     return "< .001" if p < 0.001 else f"= .{int(round(p * 1000)):03d}"
+
+
+def _fmt_moran(x):
+    """Moran's I, or 'undefined' for a degenerate band with no CB pairs."""
+    if x is None or (isinstance(x, float) and x != x):
+        return "undefined (no CB pairs in band)"
+    return f"{x:+.3f}"
 
 
 pipeline = findings["pipeline"]
@@ -169,7 +176,7 @@ lines.append(f"- Unexplained (returns) share: {_fmt_pct(ineq['oaxaca_unexplained
 lines.append("")
 lines.append("## Spatial")
 lines.append("")
-lines.append(f"- Moran's *I* @ 1 km: **{sp['morans_i_1km']:+.3f}**; @ 2 km: **{sp['morans_i_2km']:+.3f}** (*p*_perm {_fmt_p(sp['morans_i_2km_p'])}); @ 5 km: **{sp['morans_i_5km']:+.3f}**")
+lines.append(f"- Moran's *I* @ 1 km: **{_fmt_moran(sp['morans_i_1km'])}**; @ 2 km: **{_fmt_moran(sp['morans_i_2km'])}** (*p*_perm {_fmt_p(sp['morans_i_2km_p'])}); @ 5 km: **{_fmt_moran(sp['morans_i_5km'])}**")
 lines.append(f"- LISA cluster counts (2 km band): HH = {sp['lisa_HH_count']}; LL = {sp['lisa_LL_count']}; HL = {sp['lisa_HL_count']}; LH = {sp['lisa_LH_count']}; ns = {sp['lisa_ns_count']}")
 lines.append("")
 lines.append("## Citation")

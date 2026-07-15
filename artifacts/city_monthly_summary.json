@@ -1,7 +1,7 @@
 {
-  "n_months": 60,
-  "mean_resolution_hours_overall": 41.59,
-  "mean_resolution_hours_sd": 48.79,
+  "n_months": 78,
+  "mean_resolution_hours_overall": 45.16,
+  "mean_resolution_hours_sd": 66.65,
   "min_month": "2020-01-01",
-  "max_month": "2024-12-01"
+  "max_month": "2026-06-01"
 }

@@ -80,26 +80,35 @@ boundaries = load_nyc_boundaries(layer="community_district")
 centroid_collection = centroids_from_boundaries(boundaries, representative=True)
 centroid_df = boundaries_to_dataframe(centroid_collection)
 
-# Extract Point coords; geography_value is "MANHATTAN 01" / "BRONX 01" /
-# matches the panel's `community_board` column verbatim.
-# nyc-geo-toolkit emits "MANHATTAN 01"; the 311 panel ships "01 MANHATTAN".
-# Flip BOROUGH NN → NN BOROUGH so the merge below matches.
-def _flip_cb_label(s: str) -> str:
-    parts = s.strip().rsplit(" ", 1)
-    if len(parts) == 2 and parts[1].isdigit():
-        return f"{parts[1]} {parts[0]}"
+# Canonicalize the CB label to "BOROUGH NN" on BOTH sides before merging,
+# so the join is robust to either token order. (nyc-geo-toolkit emits
+# "BRONX 01"; the 311 panel's `community_board` format has flipped between
+# "01 BRONX" and "BRONX 01" across nyc311 releases — normalizing both ends
+# the label-order fragility that silently zeroed the geocode merge.)
+def _canon_cb(s: str) -> str:
+    parts = s.strip().split()
+    if len(parts) >= 2 and parts[0].isdigit():
+        return f"{' '.join(parts[1:])} {parts[0]}"
     return s
 
 centroid_df = centroid_df.assign(
     longitude=centroid_df["geometry"].apply(lambda g: g["coordinates"][0]),
     latitude=centroid_df["geometry"].apply(lambda g: g["coordinates"][1]),
-    community_board=centroid_df["geography_value"].apply(_flip_cb_label),
-)[["community_board", "longitude", "latitude"]]
+    _cb_key=centroid_df["geography_value"].apply(_canon_cb),
+)[["_cb_key", "longitude", "latitude"]]
 
 pooled = pd.read_parquet("artifacts/pooled_cb.parquet")
-pooled = pooled.merge(centroid_df, on="community_board", how="left")
+pooled["_cb_key"] = pooled["community_board"].apply(_canon_cb)
+pooled = pooled.merge(centroid_df, on="_cb_key", how="left").drop(columns=["_cb_key"])
 n_unmatched = int(pooled["longitude"].isna().sum())
 pooled = pooled.dropna(subset=["longitude", "latitude"])
+# Fail loudly on a fully-broken geocode merge rather than silently
+# feeding an empty frame to Moran's I (which returns NaN).
+if len(pooled) == 0:
+    raise ValueError(
+        "CB centroid merge matched zero community boards — check the "
+        "community_board label format on both sides (panel vs centroids)."
+    )
 pooled.to_parquet("artifacts/pooled_cb_geo.parquet", index=False)
 
 jc.save(
@@ -169,20 +178,31 @@ def morans_i(y_c, W):
     return float(I), float(expected), float(z), float(p_val)
 
 
+def _num_or_none(x):
+    """JSON-safe: NaN/inf -> None so the appendix JSON stays valid and the
+    manuscript can report a degenerate band as 'undefined' rather than 'nan'."""
+    return None if (x is None or not np.isfinite(x)) else x
+
+
 sweep = []
 for band_km in (1.0, 2.0, 5.0):
     W = (dist_km <= band_km).astype(float)
     np.fill_diagonal(W, 0.0)
     n_neighbors = float(W.sum(axis=1).mean())
-    I, E, z, p = morans_i(y_centered, W)
+    # A band with no CB pairs in range leaves Moran's I undefined; emit
+    # null rather than NaN (the 1 km band is empty at CB scale).
+    if W.sum() == 0:
+        I = E = z = p = float("nan")
+    else:
+        I, E, z, p = morans_i(y_centered, W)
     sweep.append(
         {
             "band_km": band_km,
             "mean_neighbors": round(n_neighbors, 2),
-            "morans_i": round(I, 4),
-            "expected_I": round(E, 4),
-            "z": round(z, 3),
-            "p_perm_999": round(p, 4),
+            "morans_i": _num_or_none(round(I, 4) if np.isfinite(I) else I),
+            "expected_I": _num_or_none(round(E, 4) if np.isfinite(E) else E),
+            "z": _num_or_none(round(z, 3) if np.isfinite(z) else z),
+            "p_perm_999": _num_or_none(round(p, 4) if np.isfinite(p) else p),
         }
     )
 
