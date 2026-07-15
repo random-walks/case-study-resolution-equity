@@ -146,17 +146,36 @@ dates = pd.to_datetime(series_res["year_month_date"]).dt.strftime("%Y-%m").tolis
 cps_res_dates = [dates[i] for i in cps_res]
 cps_vol_dates = [dates[i] for i in cps_vol]
 
+# Note derives from the actual result — no template claim. An empty
+# changepoint set means PELT found no structural break (e.g. none at the
+# COVID window), which is itself the finding.
+_n_cp = len(cps_res_dates) + len(cps_vol_dates)
+_in_covid = [
+    d for d in (cps_res_dates + cps_vol_dates) if "2020-03" <= d <= "2020-06"
+]
+if _n_cp == 0:
+    _note = (
+        "PELT flags no structural break in either city-wide monthly series "
+        "under the rbf-model penalty — in particular none at the COVID window "
+        "(2020-03 through 2020-06)."
+    )
+elif _in_covid:
+    _note = (
+        "PELT flags structural breaks in city-wide monthly means; "
+        f"{len(_in_covid)} fall within the COVID window (2020-03 through 2020-06)."
+    )
+else:
+    _note = (
+        "PELT flags structural breaks in city-wide monthly means, none of "
+        "which fall within the COVID window (2020-03 through 2020-06)."
+    )
 jc.save(
     {
         "method": "PELT (rbf model)",
         "resolution_hours_changepoints": cps_res_dates,
         "complaint_volume_changepoints": cps_vol_dates,
         "covid_window": ["2020-03", "2020-06"],
-        "note": (
-            "PELT flags structural breaks in city-wide monthly means. "
-            "Changepoints within the COVID window (2020-03 through 2020-06) "
-            "corroborate the visible break in Figure 1."
-        ),
+        "note": _note,
     },
     "artifacts/changepoints.json",
     caption="PELT change-points on resolution-hours and complaint-volume series",

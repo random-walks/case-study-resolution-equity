@@ -1,10 +1,12 @@
 # case-study-resolution-equity
 
-Equity audit of NYC 311 noise-complaint resolution times
-(2020-01-01 → 2026-06-30). Uses `factor-factory` for STL + changepoint
-+ inequality decomposition, `statsmodels` for the panel regressions,
-and a hand-rolled distance-band Moran's *I* / LISA for spatial
-sensitivity analysis.
+Equity audit of NYC 311 noise-complaint **hour-grain** resolution times
+(2020-01 → 2026-06). Fetches records with `nyc311.pipeline.bulk_fetch`
+(requires `nyc311 >= 1.0.4`, the release whose cache preserves
+full-timestamp `closed_date`); uses `factor-factory` for STL +
+changepoint + inequality decomposition, `statsmodels` for the panel
+regressions, and a hand-rolled distance-band Moran's *I* / LISA for
+spatial sensitivity analysis.
 
 ## Run it
 
@@ -26,17 +28,19 @@ each for notebooks 02-05. Subsequent runs: all cached, <1 s total.
 
 ## Headline finding
 
-Across the 2020-2024 panel (**68 community boards × 60 months = 3,496
-cell-months, 119,873 resolved complaints**) the Bronx resolves its
-noise complaints **58 hours faster** on average than Manhattan — the
-opposite of the naive expectation that lower-income boroughs suffer
-slower service. Theil decomposition confirms the story: 90.4% of
-community-board resolution-time inequality is **within** borough;
-only 9.6% is **between** boroughs. Poverty still predicts
-resolution time significantly (M1: β = −11.85 hrs per +1 SD, *p*
-< .001), but its sign flips once age-structure and racial-composition
-covariates enter (M2: β = +38.45, *p* = .009) — multicollinearity
-between borough-level demographics is the dominant signal.
+Across the 2020-01 → 2026-06 panel (**69 community boards × 78 months =
+4,559 cell-months, 161,862 usable resolved complaints**) the Bronx
+resolves its noise complaints roughly **65 hours faster** on average
+than Manhattan (8.63 vs 73.24 hours) — the opposite of the naive
+expectation that lower-income boroughs suffer slower service. Theil
+decomposition confirms the story: 91.3% of community-board
+resolution-time inequality is **within** borough; only 8.7% is
+**between** boroughs. Poverty still predicts resolution time
+significantly (M1: β = −12.65 hrs per +1 SD, *p* < .001), but its sign
+flips once age-structure and racial-composition covariates enter
+(M2: β = +49.38, *p* = .004) — multicollinearity between borough-level
+demographics is the dominant signal. There is no statistically
+significant spatial clustering and no COVID structural break.
 
 See [`manuscripts/MANUSCRIPT.md`](manuscripts/MANUSCRIPT.md) for the
 full write-up, [`manuscripts/FINDINGS.md`](manuscripts/FINDINGS.md)
@@ -48,10 +52,10 @@ limitations and engine-fit decisions.
 
 | File | Purpose |
 |---|---|
-| `notebooks/01_load_and_explore.py` | Direct Socrata fetch (SoQL); community-board × month panel; descriptives (Table 1, Figure 1) |
-| `notebooks/02_temporal_analysis.py` | STL decomposition + PELT change-points (Table 2, Figure 2) |
-| `notebooks/03_equity_and_inequality.py` | 4-model panel regression + Theil + Oaxaca-Blinder (Tables 3-4, Figure 3) |
-| `notebooks/04_spatial_analysis.py` | Moran's *I* at 1/2/5 km bands + LISA classification (Table 5, Figure 4) |
+| `notebooks/01_load_and_explore.py` | `nyc311.pipeline.bulk_fetch` (day-1-of-month sample); community-board × month panel; descriptives (Table 1, Figure 1) |
+| `notebooks/02_temporal_analysis.py` | STL decomposition + PELT change-points (Table 3, Figure 2) |
+| `notebooks/03_equity_and_inequality.py` | 4-model panel regression + Theil + Oaxaca-Blinder (Tables 4-5, Figure 3) |
+| `notebooks/04_spatial_analysis.py` | Moran's *I* at 1/2/5 km bands + LISA classification (Table 6, Figure 4) |
 | `notebooks/05_findings.py` | Synthesis → `manuscripts/FINDINGS.md` with stable overrides |
 
 ## File tour

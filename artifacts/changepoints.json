@@ -6,5 +6,5 @@
     "2020-03",
     "2020-06"
   ],
-  "note": "PELT flags structural breaks in city-wide monthly means. Changepoints within the COVID window (2020-03 through 2020-06) corroborate the visible break in Figure 1."
+  "note": "PELT flags no structural break in either city-wide monthly series under the rbf-model penalty \u2014 in particular none at the COVID window (2020-03 through 2020-06)."
 }

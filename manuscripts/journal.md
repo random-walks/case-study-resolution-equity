@@ -311,3 +311,16 @@ Disable via `[journal] enabled = false` in `jellycell.toml`.
 **Artifacts:**
 - `artifacts/headline_findings.json` (1.7 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
 - `artifacts/headline_table.parquet` (2.5 KB) — Headline indicators — resolution-equity showcase
+
+## 2026-07-15T22:48:24+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 5 ran · 0 cached · 0 errored · 3061ms
+
+**Artifacts:**
+- `artifacts/city_monthly.parquet` (6.9 KB)
+- `artifacts/city_monthly_summary.json` (157 B) — City-wide monthly series of mean resolution hours (volume-weighted) and complaint counts
+- `artifacts/stl_decomp.parquet` (6.9 KB)
+- `artifacts/stl_summary.json` (262 B) — STL(period=12, robust) of city-wide monthly mean resolution hours
+- `artifacts/changepoints.json` (346 B) — PELT change-points on resolution-hours and complaint-volume series
+- `artifacts/stl_components_table.parquet` (2.4 KB) — Table 2. STL decomposition + PELT change-points, city-wide 2020–2026.
+- `artifacts/figures/figure-2-stl.png` (130.2 KB)
