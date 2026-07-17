@@ -16,7 +16,7 @@ timeout_seconds = 5400
 
 [viewer]
 host = "127.0.0.1"
-port = 5180
+port = 5182
 watch = [
     "notebooks",
     "manuscripts",

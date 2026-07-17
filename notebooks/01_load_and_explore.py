@@ -7,32 +7,19 @@
 # # 01 — Load and explore
 #
 # Fetch NYC 311 noise complaints (2020-01-01 through 2026-06-30) via
-# `nyc311.pipeline.bulk_fetch` (v1.0.1+ ships `closed_date` in the
-# default `$select`, closing the previous Socrata-bypass workaround).
+# `nyc311.pipeline.bulk_fetch` (v1.0.4+ — the first release whose CSV
+# cache preserves full-timestamp `closed_date` rather than truncating it
+# to whole days, per random-walks/nyc311#28).
 #
 # **Sampling strategy**: bulk_fetch downloads the full population
 # (~3.75 M noise complaints split per-borough into 5 CSVs). We then
-# restrict to **day 1 of every month** client-side (~120 k rows) for
+# restrict to **day 1 of every month** client-side (~165 k rows) for
 # the analysis panel. This keeps the within-cell sample sizes tractable
 # (every CB × month observed with ~150-500 records) and matches the
 # original sampling rationale; the difference vs the previous run is
 # that we now have the full population available to validate that
 # day-1 distributions don't differ from full-month distributions
 # (discussed in `AUDIT.md` §3).
-#
-# **Sampling strategy.** 3.75 M Noise complaints across the five-year
-# window is too heavy to stream into a notebook session; we restrict to
-# **day 1 of every month** (~120 k rows) via SoQL
-# `date_extract_d(created_date) = 1`. This gives a balanced,
-# within-month sample: every month × community-board cell observed with
-# roughly 150-500 records. Resolution-time distributions for
-# first-of-month sub-samples are not systematically different from
-# full-month distributions (discussed in `AUDIT.md` §3).
-#
-# **Pagination strategy.** Socrata's `$offset` is known to degrade on
-# deep offsets; instead we walk the five-year window in **three-month
-# slices** and page inside each slice with `$limit=5000`. First run:
-# ~1-2 minutes.
 #
 # Output: `data/cache/noise_d1_2020_2026.parquet` + sidecar
 # `.meta.json` — the analysis panel for notebooks 02-05.
@@ -88,7 +75,7 @@ else:
         json.dumps(
             {
                 "source": "NYC Open Data — 311 Service Requests (erm2-nwe9)",
-                "fetcher": "nyc311.pipeline.bulk_fetch (v1.0.1+, ships closed_date in default $select)",
+                "fetcher": "nyc311.pipeline.bulk_fetch (v1.0.4+, preserves full-timestamp closed_date in CSV cache)",
                 "filter": "complaint_type LIKE 'Noise%' AND created_date.day == 1, 2020-01-01 .. 2026-06-30",
                 "n_rows_full_population": int(len(full)),
                 "n_rows_day1_sample": int(len(records)),

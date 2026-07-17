@@ -11,5 +11,5 @@
   "vintage": "ACS 2022 5-year (data.census.gov cite vintage 2022)",
   "fetched": "2026-04-20 (hand-assembled from ACS public-facing summary tables)",
   "how_to_regenerate": "Pull S1901, S1701, DP05, S0101 from data.census.gov for the five county-equivalent geoids above. Percentages are out of total population for race/ethnicity; poverty share is out of population for whom poverty status is determined.",
-  "caveats": "Borough-level aggregation obscures tract-level heterogeneity. Tract-level ACS + community-board crosswalk deferred to a follow-up showcase; see AUDIT.md §2."
+  "caveats": "Borough-level aggregation obscures tract-level heterogeneity. Tract-level ACS + community-board crosswalk deferred to a follow-up showcase; see AUDIT.md §1 and §9."
 }

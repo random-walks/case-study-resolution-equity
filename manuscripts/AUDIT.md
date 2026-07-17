@@ -27,10 +27,10 @@ share) dominates the series.
   the coefficients are correlations with fixed-effects structure, not
   policy counterfactuals.
 - Tract-level equity. Our analysis is community-board × month. A
-  tract-level analysis (~2,300 × 78 ≈ 179,000 cells) per the
-  modernization plan would require a tract↔community-district
+  tract-level analysis (~2,300 × 78 ≈ 179,000 cells) in a planned
+  follow-up would require a tract↔community-district
   crosswalk that `nyc311` does not ship and that we did not add
-  under this branch.
+  in this version.
 - Completeness of the 311 system. Only resolved complaints enter the
   analysis (99.1% of the 164,515-record pull had `closed_date`
   populated; a further 1,156 rows (0.7%) were dropped as
@@ -166,7 +166,7 @@ ever host.
 Checked:
 
 - `uv run jellycell run` over notebooks 01-05 re-runs them cleanly on a
-  cold cache (verified manually this session).
+  cold cache (verified manually during the 2026-07 rebuild).
 - `uv run jellycell render` produces HTML under `site/` for all five
   notebooks + an index.
 - `uv run jellycell lint` exits 0 with no violations.
@@ -181,7 +181,7 @@ Not checked (deferred):
   The findings tearsheet uses fixed override values so it regenerates
   deterministically, but we have not run the diff-empty check twice.
 
-## 8. Reproducibility notes
+## 8. Toolchain-shaped implementation choices
 
 A few implementation choices are shaped by the reproducible-notebook
 toolchain rather than the analysis itself, and are recorded here so a
@@ -191,8 +191,6 @@ reader regenerating the study understands them:
   cell), so cells cache and re-run independently.
 - Figures are inlined as static images for portability across notebook
   viewers.
-- All committed `artifacts/*.json` are plain stdlib-serializable JSON
-  (no NumPy-specific encoders), re-readable with `json.loads`.
 
 ## 9. What would the next iteration look like
 
@@ -206,8 +204,9 @@ reader regenerating the study understands them:
    compares resolution times across boroughs would test whether the gap
    survives descriptor control or dissolves into a routing / composition
    artifact — the load-bearing question for any equity claim here.
-2. **Tract-level panel** via `nyc-geo-toolkit` crosswalk (~30 more
-   observations per borough; dilutes within-borough Theil slightly).
+2. **Tract-level panel** via `nyc-geo-toolkit` crosswalk (~450
+   tract-level units per borough vs ~12 community boards; resolves
+   within-borough heterogeneity at finer grain).
 3. **Tract-level ACS covariates** (not just borough): real
    Oaxaca-Blinder decomposition into race, poverty, age endowments
    becomes well-defined.

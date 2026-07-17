@@ -64,7 +64,7 @@ from factor_factory.engines import stl as stl_engine
 
 # Build a single-unit Panel: city-wide monthly. factor_factory's STL
 # engine expects a Panel, so we synthesise a trivial one with
-# unit="nyc_city" and 60 monthly cells.
+# unit="nyc_city" and 78 monthly cells.
 city_long = city.rename(columns={"year_month_date": "period"}).copy()
 city_long["unit_id"] = "nyc_city"
 

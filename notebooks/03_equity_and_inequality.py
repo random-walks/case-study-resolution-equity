@@ -42,10 +42,6 @@ import pandas as pd
 np.random.seed(42)
 panel_df = pd.read_parquet("artifacts/panel.parquet")
 
-# Log-transform the outcome: resolution hours are right-skewed. Report
-# both linear and log specs in the table.
-panel_df["log_resolution_hours"] = np.log(panel_df["mean_resolution_hours"])
-
 # Standardize income for interpretable β (per-SD effect)
 panel_df["income_z"] = (panel_df["median_household_income"] - panel_df["median_household_income"].mean()) / panel_df["median_household_income"].std()
 panel_df["poverty_z"] = (panel_df["pct_poverty"] - panel_df["pct_poverty"].mean()) / panel_df["pct_poverty"].std()

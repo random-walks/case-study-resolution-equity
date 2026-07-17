@@ -69,7 +69,7 @@ limitations and engine-fit decisions.
 
 ```
 case-study-resolution-equity/
-├── jellycell.toml                   # project config (port 5180)
+├── jellycell.toml                   # project config (port 5182)
 ├── notebooks/*.py                   # five jupytext notebooks
 ├── data/
 │   ├── README.md                    # Socrata fetch contract

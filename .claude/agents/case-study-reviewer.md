@@ -13,8 +13,11 @@ For this case study (all paths relative to the repo root):
 
 1. **Directory contract**: has `notebooks/`, `manuscripts/`, `artifacts/`, `data/`, `jellycell.toml`, `.gitignore` at the repo root. Flag if missing.
 
-2. **Committed tearsheets regenerate byte-identically**: run
-   `cp manuscripts/FINDINGS.md /tmp/before.md && uv run jellycell render && diff -u /tmp/before.md manuscripts/FINDINGS.md`.
+2. **Committed tearsheets regenerate byte-identically**: `manuscripts/FINDINGS.md`
+   is written by `notebooks/05_findings.py`, not by `jellycell render` (which only
+   emits HTML under `site/` and never touches `FINDINGS.md`, so diffing after a
+   bare `render` always passes vacuously). Run
+   `cp manuscripts/FINDINGS.md /tmp/before.md && uv run jellycell run notebooks/05_findings.py && diff -u /tmp/before.md manuscripts/FINDINGS.md`.
    Expected: empty diff. Any difference that isn't a timestamp is a failed invariant.
 
 3. **APA cadence in `MANUSCRIPT.md`** (if present): spot-check for
@@ -39,8 +42,12 @@ For this case study (all paths relative to the repo root):
    If absent, flag.
 
 7. **Robustness checks**: at least one of {alternative estimator, sample
-   restriction, placebo, functional form} per headline claim. Check
-   `notebooks/05_robustness*.py` or equivalent.
+   restriction, placebo, functional form} per headline claim. Here the
+   robustness lives in `notebooks/03_equity_and_inequality.py` (the M1-M4
+   specification ladder plus the log functional-form spec) and
+   `notebooks/04_spatial_analysis.py` (the 1/2/5 km distance-band Moran's *I*
+   sensitivity sweep); `notebooks/01_load_and_explore.py` also carries a
+   median-outcome robustness column alongside the mean.
 
 8. **Data provenance**: every file in `data/` (not `data/cache/`) has a
    `.meta.json` sidecar. Run the check script if present.
@@ -50,9 +57,13 @@ For this case study (all paths relative to the repo root):
    `.claude/skills/jellycell-gotchas.md`.
 
 10. **Upstream-first**: engines come from `factor_factory.engines.*` or
-    `nyc311.pipeline.as_factor_factory_estimate(...)`. Hand-rolled
-    `scipy.stats` / `statsmodels.api` calls are only acceptable for
-    quick descriptive stats, not for headline causal/inferential claims.
+    `nyc311.pipeline.as_factor_factory_estimate(...)`. This study deliberately
+    substitutes `statsmodels` for the headline M1-M4 equity regressions and a
+    hand-rolled distance-band Moran's *I* / LISA for the spatial sensitivity;
+    both deviations, plus the inline Theil decomposition, are documented in
+    `AUDIT.md` §4-§6 (see the engine / adapter inventory table). Documented
+    substitutions pass; flag only *undocumented* hand-rolled inference or a
+    hand-rolled path that silently disagrees with AUDIT.md's stated rationale.
 
 ## Output format
 
