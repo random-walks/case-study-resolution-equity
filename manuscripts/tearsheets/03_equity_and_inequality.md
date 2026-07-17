@@ -1,6 +1,6 @@
 # 03 — Equity and inequality decomposition
 
-> **Tearsheet** for [`notebooks/03_equity_and_inequality.py`](../../notebooks/03_equity_and_inequality.py) · [HTML report](../../site/03_equity_and_inequality.html) · last run `2026-04-20T16:41:19+00:00`
+> **Tearsheet** for [`notebooks/03_equity_and_inequality.py`](../../notebooks/03_equity_and_inequality.py) · [HTML report](../../site/03_equity_and_inequality.html) · last run `2026-07-17T14:24:50+00:00`
 
 The headline claim of this showcase: **does mean noise-complaint
 resolution time differ systematically across NYC boroughs, and does
@@ -34,86 +34,86 @@ effect size per `.claude/skills/diagnostics-aggressive.md`.
 
 | field | value |
 | --- | --- |
-| `n_cells` | `3496` |
-| `outcome_mean_hours` | `32.12` |
-| `outcome_sd_hours` | `134.2` |
-| `outcome_median_hours` | `5.33` |
+| `n_cells` | `4559` |
+| `outcome_mean_hours` | `35.32` |
+| `outcome_sd_hours` | `185.8` |
+| `outcome_median_hours` | `5.76` |
 
 
 **Four-model OLS/TWFE equity regressions; HC1 in M1-M3, cluster-on-board in M4.**
 
 | field | value |
 | --- | --- |
-| `M1_poverty_only.beta` | `-11.85` |
-| `M1_poverty_only.se` | `1.762` |
-| `M1_poverty_only.t` | `-6.728` |
-| `M1_poverty_only.p` | `1.718e-11` |
-| `M1_poverty_only.ci_low` | `-15.31` |
-| `M1_poverty_only.ci_high` | `-8.401` |
-| `M1_poverty_only.r2` | `0.007804` |
-| `M1_poverty_only.n` | `3496` |
-| `M1_poverty_only.df_resid` | `3494` |
-| `M2_full_covariates.beta` | `38.45` |
-| `M2_full_covariates.se` | `14.79` |
-| `M2_full_covariates.t` | `2.6` |
-| `M2_full_covariates.p` | `0.009329` |
-| `M2_full_covariates.ci_low` | `9.461` |
-| `M2_full_covariates.ci_high` | `67.43` |
-| `M2_full_covariates.r2` | `0.01766` |
-| `M2_full_covariates.n` | `3496` |
-| `M2_full_covariates.df_resid` | `3492` |
-| `M3_plus_month_fe.beta` | `38.41` |
-| `M3_plus_month_fe.se` | `14.47` |
-| `M3_plus_month_fe.t` | `2.655` |
-| `M3_plus_month_fe.p` | `0.00793` |
-| `M3_plus_month_fe.ci_low` | `10.06` |
-| `M3_plus_month_fe.ci_high` | `66.76` |
-| `M3_plus_month_fe.r2` | `0.06417` |
-| `M3_plus_month_fe.n` | `3496` |
-| `M3_plus_month_fe.df_resid` | `3433` |
-| `M4_twfe_poverty_x_post_covid.beta` | `-6.449` |
-| `M4_twfe_poverty_x_post_covid.se` | `8.75` |
-| `M4_twfe_poverty_x_post_covid.t` | `-0.7371` |
-| `M4_twfe_poverty_x_post_covid.p` | `0.4611` |
-| `M4_twfe_poverty_x_post_covid.ci_low` | `-23.6` |
-| `M4_twfe_poverty_x_post_covid.ci_high` | `10.7` |
-| `M4_twfe_poverty_x_post_covid.r2` | `0.2048` |
-| `M4_twfe_poverty_x_post_covid.n` | `3496` |
-| `M4_twfe_poverty_x_post_covid.df_resid` | `3368` |
-| `M2_pct_black.beta` | `22.43` |
-| `M2_pct_black.se` | `11.88` |
-| `M2_pct_black.t` | `1.888` |
-| `M2_pct_black.p` | `0.05899` |
-| `M2_pct_black.ci_low` | `-0.8517` |
-| `M2_pct_black.ci_high` | `45.72` |
-| `M2_pct_black.r2` | `0.01766` |
-| `M2_pct_black.n` | `3496` |
-| `M2_pct_black.df_resid` | `3492` |
-| `M2_pct_age65.beta` | `72.38` |
-| `M2_pct_age65.se` | `24.25` |
-| `M2_pct_age65.t` | `2.984` |
-| `M2_pct_age65.p` | `0.002841` |
-| `M2_pct_age65.ci_low` | `24.84` |
-| `M2_pct_age65.ci_high` | `119.9` |
-| `M2_pct_age65.r2` | `0.01766` |
-| `M2_pct_age65.n` | `3496` |
-| `M2_pct_age65.df_resid` | `3492` |
+| `M1_poverty_only.beta` | `-12.65` |
+| `M1_poverty_only.se` | `1.954` |
+| `M1_poverty_only.t` | `-6.476` |
+| `M1_poverty_only.p` | `9.402e-11` |
+| `M1_poverty_only.ci_low` | `-16.48` |
+| `M1_poverty_only.ci_high` | `-8.823` |
+| `M1_poverty_only.r2` | `0.004638` |
+| `M1_poverty_only.n` | `4559` |
+| `M1_poverty_only.df_resid` | `4557` |
+| `M2_full_covariates.beta` | `49.38` |
+| `M2_full_covariates.se` | `17.28` |
+| `M2_full_covariates.t` | `2.858` |
+| `M2_full_covariates.p` | `0.004269` |
+| `M2_full_covariates.ci_low` | `15.51` |
+| `M2_full_covariates.ci_high` | `83.26` |
+| `M2_full_covariates.r2` | `0.011` |
+| `M2_full_covariates.n` | `4559` |
+| `M2_full_covariates.df_resid` | `4555` |
+| `M3_plus_month_fe.beta` | `48.55` |
+| `M3_plus_month_fe.se` | `17.03` |
+| `M3_plus_month_fe.t` | `2.851` |
+| `M3_plus_month_fe.p` | `0.004362` |
+| `M3_plus_month_fe.ci_low` | `15.17` |
+| `M3_plus_month_fe.ci_high` | `81.93` |
+| `M3_plus_month_fe.r2` | `0.06355` |
+| `M3_plus_month_fe.n` | `4559` |
+| `M3_plus_month_fe.df_resid` | `4478` |
+| `M4_twfe_poverty_x_post_covid.beta` | `-7.248` |
+| `M4_twfe_poverty_x_post_covid.se` | `9.092` |
+| `M4_twfe_poverty_x_post_covid.t` | `-0.7972` |
+| `M4_twfe_poverty_x_post_covid.p` | `0.4254` |
+| `M4_twfe_poverty_x_post_covid.ci_low` | `-25.07` |
+| `M4_twfe_poverty_x_post_covid.ci_high` | `10.57` |
+| `M4_twfe_poverty_x_post_covid.r2` | `0.1728` |
+| `M4_twfe_poverty_x_post_covid.n` | `4559` |
+| `M4_twfe_poverty_x_post_covid.df_resid` | `4412` |
+| `M2_pct_black.beta` | `34.62` |
+| `M2_pct_black.se` | `14.69` |
+| `M2_pct_black.t` | `2.356` |
+| `M2_pct_black.p` | `0.01848` |
+| `M2_pct_black.ci_low` | `5.818` |
+| `M2_pct_black.ci_high` | `63.42` |
+| `M2_pct_black.r2` | `0.011` |
+| `M2_pct_black.n` | `4559` |
+| `M2_pct_black.df_resid` | `4555` |
+| `M2_pct_age65.beta` | `94.93` |
+| `M2_pct_age65.se` | `28.82` |
+| `M2_pct_age65.t` | `3.294` |
+| `M2_pct_age65.p` | `0.0009868` |
+| `M2_pct_age65.ci_low` | `38.45` |
+| `M2_pct_age65.ci_high` | `151.4` |
+| `M2_pct_age65.r2` | `0.011` |
+| `M2_pct_age65.n` | `4559` |
+| `M2_pct_age65.df_resid` | `4555` |
 
 
 **Theil T decomposition: between- vs within-borough inequality in resolution hours**
 
 | field | value |
 | --- | --- |
-| `theil_T_overall` | `1.873` |
-| `theil_T_between_borough` | `0.1805` |
-| `theil_T_within_borough` | `1.693` |
-| `between_share_pct` | `9.63` |
-| `within_share_pct` | `90.37` |
-| `group_theil_T.BRONX` | `1.054` |
-| `group_theil_T.BROOKLYN` | `1.635` |
-| `group_theil_T.MANHATTAN` | `1.463` |
-| `group_theil_T.QUEENS` | `2.248` |
-| `group_theil_T.STATEN ISLAND` | `1.996` |
+| `theil_T_overall` | `2.088` |
+| `theil_T_between_borough` | `0.1812` |
+| `theil_T_within_borough` | `1.907` |
+| `between_share_pct` | `8.68` |
+| `within_share_pct` | `91.32` |
+| `group_theil_T.BRONX` | `0.9693` |
+| `group_theil_T.BROOKLYN` | `2.006` |
+| `group_theil_T.MANHATTAN` | `1.662` |
+| `group_theil_T.QUEENS` | `2.472` |
+| `group_theil_T.STATEN ISLAND` | `1.808` |
 | `engine` | factor_factory.engines.inequality.TheilEngine (math reproduced inline because… |
 
 
@@ -123,15 +123,15 @@ effect size per `.claude/skills/diagnostics-aggressive.md`.
 | --- | --- |
 | `group_hi` | MANHATTAN |
 | `group_lo` | BRONX |
-| `mean_hi_hours` | `66.74` |
-| `mean_lo_hours` | `8.74` |
-| `gap_hours` | `-58` |
-| `explained_hours` | `-0.43` |
-| `unexplained_hours` | `-57.56` |
-| `explained_share_pct` | `0.75` |
-| `unexplained_share_pct` | `99.25` |
-| `n_hi` | `724` |
-| `n_lo` | `721` |
+| `mean_hi_hours` | `73.24` |
+| `mean_lo_hours` | `8.63` |
+| `gap_hours` | `-64.62` |
+| `explained_hours` | `0.33` |
+| `unexplained_hours` | `-64.95` |
+| `explained_share_pct` | `-0.51` |
+| `unexplained_share_pct` | `100.5` |
+| `n_hi` | `941` |
+| `n_lo` | `940` |
 | `note` | Covariates are month fixed effects only; all within-year seasonality is contr… |
 
 

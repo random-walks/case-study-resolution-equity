@@ -18,8 +18,11 @@
 #    board into LISA categories (HH / LL / HL / LH / ns) using the
 #    2 km-band weights — the middle specification.
 #
-# Engine: `factor_factory.engines.spatial` (Moran's I via pysal
-# under the hood). Community-board centroids come from
+# Engine: hand-rolled Moran's I / LISA (distance-band weights, no
+# pysal dependency) — `factor_factory.engines.spatial` expects a
+# per-record Panel with `(latitude, longitude)`, and our outcome is a
+# CB-aggregated float, not a per-record panel (AUDIT.md §6). Community-
+# board centroids come from
 # `nyc_geo_toolkit.centroids_from_boundaries(..., representative=True)` —
 # guaranteed-inside-polygon points, suitable for non-convex CBs along
 # Brooklyn / Queens shorelines.
@@ -300,7 +303,7 @@ jc.table(
     tbl,
     name="spatial_sweep_table",
     caption="Table 5. Moran's I sensitivity to distance-band weights (1 km, 2 km, 5 km); 999-permutation p-values.",
-    notes="Row-standardized binary distance-band weights. Expected I under null = -1/(N-1). Conclusion: spatial autocorrelation robust across specifications.",
+    notes="Row-standardized binary distance-band weights. Expected I under null = -1/(N-1). Conclusion: no significant spatial autocorrelation at 1 km or 2 km (1 km has zero neighbors under this weighting; 2 km z = 0.44, p = .38); the 5 km band is marginal (z = 1.77, p = .055) but does not clear conventional significance. No consistent spatial clustering across bands.",
 )
 
 # %% tags=["jc.figure", "name=fig4_lisa_map"]

@@ -1,12 +1,12 @@
 # 04 — Spatial analysis
 
-> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-04-20T16:41:33+00:00`
+> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-07-17T14:24:51+00:00`
 
 Community-board resolution-time averages are aggregates of
 geotagged points. Two questions:
 
 1. **Is the resolution-time equity gap spatially clustered?** We
-   compute global Moran's *I* on the pooled 2020-2024 cell-mean
+   compute global Moran's *I* on the pooled full-window cell-mean
    resolution time, at three distance-band weight matrices
    (1 km, 2 km, 5 km) for sensitivity per
    `.claude/skills/diagnostics-aggressive.md` §Spatial.
@@ -14,30 +14,33 @@ geotagged points. Two questions:
    board into LISA categories (HH / LL / HL / LH / ns) using the
    2 km-band weights — the middle specification.
 
-Engine: `factor_factory.engines.spatial` (Moran's I via pysal
-under the hood). Community-board centroids are approximated from
-the borough-level demographic file plus a hand-curated offset
-lookup (data/cb_centroids.csv); fidelity is sufficient for
-equity-gap sensitivity analysis, though a production study would
-swap in exact CB polygon centroids via `nyc-geo-toolkit`.
+Engine: hand-rolled Moran's I / LISA (distance-band weights, no
+pysal dependency) — `factor_factory.engines.spatial` expects a
+per-record Panel with `(latitude, longitude)`, and our outcome is a
+CB-aggregated float, not a per-record panel (AUDIT.md §6). Community-
+board centroids come from
+`nyc_geo_toolkit.centroids_from_boundaries(..., representative=True)` —
+guaranteed-inside-polygon points, suitable for non-convex CBs along
+Brooklyn / Queens shorelines.
 
 **Community-board pooled resolution hours (weighted over months)**
 
 | field | value |
 | --- | --- |
-| `n_cb` | `68` |
-| `mean_resolution_hours_overall` | `32.8` |
-| `range` | `[0.15, 374.07]` |
+| `n_cb` | `69` |
+| `mean_resolution_hours_overall` | `35.54` |
+| `range` | `[0.15, 445.91]` |
 
 
-**Synthetic-but-deterministic CB centroids for Moran's I sensitivity analysis**
+**Real CB representative-point centroids via nyc-geo-toolkit 0.4.0**
 
 | field | value |
 | --- | --- |
-| `n_cb_geocoded` | `68` |
-| `method` | Hash-deterministic placement within borough bounding boxes |
-| `lon_range` | `[-74.22624161, -73.73232683]` |
-| `lat_range` | `[40.4931992, 40.9103027]` |
+| `n_cb_geocoded` | `59` |
+| `n_unmatched` | `10` |
+| `method` | nyc_geo_toolkit.centroids_from_boundaries(layer='community_district', represe… |
+| `lon_range` | `[-74.19335928887692, -73.73659077107428]` |
+| `lat_range` | `[40.53814974976295, 40.891925570855705]` |
 
 
 **Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns**
@@ -45,12 +48,8 @@ swap in exact CB polygon centroids via `nyc-geo-toolkit`.
 | field | value |
 | --- | --- |
 | `band_km` | `2` |
-| `n_cb` | `68` |
-| `label_counts.ns` | `65` |
-| `label_counts.HH` | `2` |
-| `label_counts.LH` | `1` |
-| `HH_boroughs.BROOKLYN` | `1` |
-| `HH_boroughs.MANHATTAN` | `1` |
+| `n_cb` | `59` |
+| `label_counts.ns` | `59` |
 
 
 ![fig4_lisa_map](../../artifacts/figures/figure-4-lisa.png)

@@ -8,13 +8,13 @@ changepoint + inequality decomposition, `statsmodels` for the panel
 regressions, and a hand-rolled distance-band Moran's *I* / LISA for
 spatial sensitivity analysis.
 
-## Run it
-
 > Standalone repo since 2026-07 — extracted with full history from
 > `blaise-website` `packages/python-showcase/`. The published post at
 > <https://blaiseoss.com/posts/resolution-equity> is generated from
 > `manuscripts/MANUSCRIPT.md` by the blaise-dev-workspace sync
 > (`scripts/sync-case-study.sh resolution`); never edit the MDX directly.
+
+## Run it
 
 ```bash
 uv sync
@@ -23,13 +23,20 @@ uv run jellycell render
 uv run jellycell lint
 ```
 
-First run: ~95 seconds of Socrata fetch on notebook 01, plus <5 s
-each for notebooks 02-05. Subsequent runs: all cached, <1 s total.
+First run: the notebook-01 `bulk_fetch` cell downloads the full
+~3.75 M-row noise-complaint population into `data/cache/bulk/` —
+roughly 30-60 minutes depending on Socrata rate limits (pass
+`bulk_fetch`'s `app_token` argument for a faster fetch; `jellycell.toml`
+sets the run timeout to 5400 s to accommodate it) — then notebooks
+02-05 run in single-digit seconds each (notebook 02: ~8 s). Subsequent
+runs: everything hits the cached parquet and completes in a few
+seconds total.
 
 ## Headline finding
 
-Across the 2020-01 → 2026-06 panel (**69 community boards × 78 months =
-4,559 cell-months, 161,862 usable resolved complaints**) the Bronx
+Across the 2020-01 → 2026-06 panel (**69 community boards over 78
+months — 4,559 non-empty cell-months (unbalanced panel), 161,862
+usable resolved complaints**) the Bronx
 resolves its noise complaints roughly **65 hours faster** on average
 than Manhattan (8.63 vs 73.24 hours) — the opposite of the naive
 expectation that lower-income boroughs suffer slower service. Theil
@@ -52,7 +59,7 @@ limitations and engine-fit decisions.
 
 | File | Purpose |
 |---|---|
-| `notebooks/01_load_and_explore.py` | `nyc311.pipeline.bulk_fetch` (day-1-of-month sample); community-board × month panel; descriptives (Table 1, Figure 1) |
+| `notebooks/01_load_and_explore.py` | `nyc311.pipeline.bulk_fetch` (day-1-of-month sample); community-board × month panel; descriptives (Table 2, Figure 1) |
 | `notebooks/02_temporal_analysis.py` | STL decomposition + PELT change-points (Table 3, Figure 2) |
 | `notebooks/03_equity_and_inequality.py` | 4-model panel regression + Theil + Oaxaca-Blinder (Tables 4-5, Figure 3) |
 | `notebooks/04_spatial_analysis.py` | Moran's *I* at 1/2/5 km bands + LISA classification (Table 6, Figure 4) |
@@ -61,7 +68,7 @@ limitations and engine-fit decisions.
 ## File tour
 
 ```
-showcase-resolution-equity/
+case-study-resolution-equity/
 ├── jellycell.toml                   # project config (port 5180)
 ├── notebooks/*.py                   # five jupytext notebooks
 ├── data/

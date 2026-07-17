@@ -42,6 +42,6 @@
 
 ## Citation
 
-Engines: `factor-factory` 1.0.2 (`stl`, `changepoint`, `inequality` families); `statsmodels` 0.14 for panel regression and the Oaxaca-Blinder twofold decomposition; spatial routines hand-rolled for distance-band sensitivity. Data: NYC Open Data — 311 Service Requests (`erm2-nwe9`), fetched via Socrata SoQL (see `data/README.md`).
+Engines: `factor-factory` 1.0.3 (`stl`, `changepoint`, `inequality` families); `statsmodels` 0.14 for panel regression and the Oaxaca-Blinder twofold decomposition; spatial routines hand-rolled for distance-band sensitivity. Data: NYC Open Data — 311 Service Requests (`erm2-nwe9`), fetched via `nyc311.pipeline.bulk_fetch` (see `data/README.md`).
 
-*Project:* showcase-resolution-equity; *version:* 2.0.0; *regenerated:* stable; *author:* [Blaise Albis-Burdige](https://blaiseab.com).
+*Project:* case-study-resolution-equity; *version:* 1.0.0; *regenerated:* stable; *author:* [Blaise Albis-Burdige](https://blaiseab.com).

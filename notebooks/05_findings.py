@@ -100,13 +100,13 @@ import json
 import pathlib
 
 STABLE_OVERRIDES = {
-    "project": "showcase-resolution-equity",
+    "project": "case-study-resolution-equity",
     "generated_at": "stable",
     "hostname": "showcase-runner",
     "author": "Blaise Albis-Burdige",
     "author_url": "https://blaiseab.com",
-    "month_year": "April 2026",
-    "version": "2.0.0",
+    "month_year": "July 2026",
+    "version": "1.0.0",
 }
 
 findings = json.loads(open("artifacts/headline_findings.json").read())
@@ -181,7 +181,7 @@ lines.append(f"- LISA cluster counts (2 km band): HH = {sp['lisa_HH_count']}; LL
 lines.append("")
 lines.append("## Citation")
 lines.append("")
-lines.append("Engines: `factor-factory` 1.0.2 (`stl`, `changepoint`, `inequality` families); `statsmodels` 0.14 for panel regression and the Oaxaca-Blinder twofold decomposition; spatial routines hand-rolled for distance-band sensitivity. Data: NYC Open Data — 311 Service Requests (`erm2-nwe9`), fetched via Socrata SoQL (see `data/README.md`).")
+lines.append("Engines: `factor-factory` 1.0.3 (`stl`, `changepoint`, `inequality` families); `statsmodels` 0.14 for panel regression and the Oaxaca-Blinder twofold decomposition; spatial routines hand-rolled for distance-band sensitivity. Data: NYC Open Data — 311 Service Requests (`erm2-nwe9`), fetched via `nyc311.pipeline.bulk_fetch` (see `data/README.md`).")
 lines.append("")
 lines.append(f"*Project:* {STABLE_OVERRIDES['project']}; *version:* {STABLE_OVERRIDES['version']}; *regenerated:* {STABLE_OVERRIDES['generated_at']}; *author:* [{STABLE_OVERRIDES['author']}]({STABLE_OVERRIDES['author_url']}).")
 lines.append("")

@@ -1,6 +1,6 @@
 # 05 — Findings synthesis
 
-> **Tearsheet** for [`notebooks/05_findings.py`](../../notebooks/05_findings.py) · [HTML report](../../site/05_findings.html) · last run `2026-04-20T16:42:06+00:00`
+> **Tearsheet** for [`notebooks/05_findings.py`](../../notebooks/05_findings.py) · [HTML report](../../site/05_findings.html) · last run `2026-07-17T14:24:53+00:00`
 
 Gathers all the headline numbers from 01-04 and emits the committed
 findings tearsheet via `_helpers.reporting.emit_findings_tearsheet`
@@ -11,49 +11,49 @@ with stable template overrides so regenerations are byte-identical
 
 | field | value |
 | --- | --- |
-| `pipeline.n_records_fetched` | `121717` |
-| `pipeline.pct_with_closed_date` | `99.36` |
-| `pipeline.n_usable_records` | `119873` |
-| `pipeline.median_resolution_hours` | `0.76` |
-| `pipeline.mean_resolution_hours` | `35.88` |
-| `pipeline.p90_resolution_hours` | `14.62` |
-| `pipeline.panel_dim_cells` | `3496` |
-| `pipeline.panel_dim_community_boards` | `68` |
-| `pipeline.panel_dim_months` | `60` |
-| `temporal.stl_seasonal_amplitude_hours` | `185.3` |
-| `temporal.stl_variance_share_seasonal` | `0.453` |
+| `pipeline.n_records_fetched` | `164515` |
+| `pipeline.pct_with_closed_date` | `99.09` |
+| `pipeline.n_usable_records` | `161862` |
+| `pipeline.median_resolution_hours` | `0.86` |
+| `pipeline.mean_resolution_hours` | `39.06` |
+| `pipeline.p90_resolution_hours` | `20.43` |
+| `pipeline.panel_dim_cells` | `4559` |
+| `pipeline.panel_dim_community_boards` | `69` |
+| `pipeline.panel_dim_months` | `78` |
+| `temporal.stl_seasonal_amplitude_hours` | `139.7` |
+| `temporal.stl_variance_share_seasonal` | `0.114` |
 | `temporal.stl_peak_month` | `12` |
-| `temporal.stl_trough_month` | `11` |
+| `temporal.stl_trough_month` | `9` |
 | `temporal.resolution_changepoints` | `[]` |
 | `temporal.volume_changepoints` | `[]` |
-| `equity.M1_poverty_beta_hours_per_sd` | `-11.85` |
-| `equity.M1_poverty_se` | `1.762` |
-| `equity.M1_poverty_ci` | `[-15.30745117031874, -8.401013690115503]` |
-| `equity.M1_poverty_t` | `-6.728` |
-| `equity.M1_poverty_p` | `1.718e-11` |
-| `equity.M2_poverty_beta` | `38.45` |
-| `equity.M2_poverty_p` | `0.009329` |
-| `equity.M2_pct_black_beta` | `22.43` |
-| `equity.M2_pct_black_p` | `0.05899` |
-| `equity.M2_pct_age65_beta` | `72.38` |
-| `equity.M2_pct_age65_p` | `0.002841` |
-| `equity.M4_twfe_poverty_post_covid_beta` | `-6.449` |
-| `equity.M4_twfe_p` | `0.4611` |
-| `inequality.theil_T_overall` | `1.873` |
-| `inequality.theil_between_share_pct` | `9.63` |
-| `inequality.theil_within_share_pct` | `90.37` |
-| `inequality.oaxaca_gap_bronx_minus_manhattan_hours` | `-58` |
-| `inequality.oaxaca_explained_share_pct` | `0.75` |
-| `inequality.oaxaca_unexplained_share_pct` | `99.25` |
-| `spatial.morans_i_1km` | `0.2449` |
-| `spatial.morans_i_2km` | `0.056` |
-| `spatial.morans_i_5km` | `0.0258` |
-| `spatial.morans_i_2km_p` | `0.4985` |
-| `spatial.lisa_HH_count` | `2` |
+| `equity.M1_poverty_beta_hours_per_sd` | `-12.65` |
+| `equity.M1_poverty_se` | `1.954` |
+| `equity.M1_poverty_ci` | `[-16.48099352548415, -8.823036644971241]` |
+| `equity.M1_poverty_t` | `-6.476` |
+| `equity.M1_poverty_p` | `9.402e-11` |
+| `equity.M2_poverty_beta` | `49.38` |
+| `equity.M2_poverty_p` | `0.004269` |
+| `equity.M2_pct_black_beta` | `34.62` |
+| `equity.M2_pct_black_p` | `0.01848` |
+| `equity.M2_pct_age65_beta` | `94.93` |
+| `equity.M2_pct_age65_p` | `0.0009868` |
+| `equity.M4_twfe_poverty_post_covid_beta` | `-7.248` |
+| `equity.M4_twfe_p` | `0.4254` |
+| `inequality.theil_T_overall` | `2.088` |
+| `inequality.theil_between_share_pct` | `8.68` |
+| `inequality.theil_within_share_pct` | `91.32` |
+| `inequality.oaxaca_gap_bronx_minus_manhattan_hours` | `-64.62` |
+| `inequality.oaxaca_explained_share_pct` | `-0.51` |
+| `inequality.oaxaca_unexplained_share_pct` | `100.5` |
+| `spatial.morans_i_1km` | `null` |
+| `spatial.morans_i_2km` | `0.1015` |
+| `spatial.morans_i_5km` | `0.1073` |
+| `spatial.morans_i_2km_p` | `0.3804` |
+| `spatial.lisa_HH_count` | `0` |
 | `spatial.lisa_LL_count` | `0` |
 | `spatial.lisa_HL_count` | `0` |
-| `spatial.lisa_LH_count` | `1` |
-| `spatial.lisa_ns_count` | `65` |
+| `spatial.lisa_LH_count` | `0` |
+| `spatial.lisa_ns_count` | `59` |
 
 
 ---

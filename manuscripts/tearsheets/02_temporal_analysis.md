@@ -1,6 +1,6 @@
 # 02 — Temporal analysis
 
-> **Tearsheet** for [`notebooks/02_temporal_analysis.py`](../../notebooks/02_temporal_analysis.py) · [HTML report](../../site/02_temporal_analysis.html) · last run `2026-04-20T16:41:10+00:00`
+> **Tearsheet** for [`notebooks/02_temporal_analysis.py`](../../notebooks/02_temporal_analysis.py) · [HTML report](../../site/02_temporal_analysis.html) · last run `2026-07-15T22:48:23+00:00`
 
 Two things to establish before inferential work:
 
@@ -21,25 +21,25 @@ Engines: `factor_factory.engines.stl` (sktime wrapper) and
 
 | field | value |
 | --- | --- |
-| `n_months` | `60` |
-| `mean_resolution_hours_overall` | `41.59` |
-| `mean_resolution_hours_sd` | `48.79` |
+| `n_months` | `78` |
+| `mean_resolution_hours_overall` | `45.16` |
+| `mean_resolution_hours_sd` | `66.65` |
 | `min_month` | 2020-01-01 |
-| `max_month` | 2024-12-01 |
+| `max_month` | 2026-06-01 |
 
 
 **STL(period=12, robust) of city-wide monthly mean resolution hours**
 
 | field | value |
 | --- | --- |
-| `seasonal_amplitude_hours` | `185.3` |
-| `trend_range_hours` | `36.87` |
-| `residual_sd_hours` | `33.15` |
-| `variance_share_seasonal` | `0.453` |
-| `variance_share_trend` | `0.088` |
-| `variance_share_residual` | `0.462` |
+| `seasonal_amplitude_hours` | `139.7` |
+| `trend_range_hours` | `50.15` |
+| `residual_sd_hours` | `60.91` |
+| `variance_share_seasonal` | `0.114` |
+| `variance_share_trend` | `0.038` |
+| `variance_share_residual` | `0.835` |
 | `peak_month_of_year` | `12` |
-| `trough_month_of_year` | `11` |
+| `trough_month_of_year` | `9` |
 
 
 **PELT change-points on resolution-hours and complaint-volume series**
@@ -50,7 +50,7 @@ Engines: `factor_factory.engines.stl` (sktime wrapper) and
 | `resolution_hours_changepoints` | `[]` |
 | `complaint_volume_changepoints` | `[]` |
 | `covid_window` | `['2020-03', '2020-06']` |
-| `note` | PELT flags structural breaks in city-wide monthly means. Changepoints within … |
+| `note` | PELT flags no structural break in either city-wide monthly series under the r… |
 
 
 ![fig2_stl](../../artifacts/figures/figure-2-stl.png)

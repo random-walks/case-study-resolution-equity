@@ -1,12 +1,20 @@
 # 01 — Load and explore
 
-> **Tearsheet** for [`notebooks/01_load_and_explore.py`](../../notebooks/01_load_and_explore.py) · [HTML report](../../site/01_load_and_explore.html) · last run `2026-04-20T16:39:45+00:00`
+> **Tearsheet** for [`notebooks/01_load_and_explore.py`](../../notebooks/01_load_and_explore.py) · [HTML report](../../site/01_load_and_explore.html) · last run `2026-07-17T14:24:33+00:00`
 
-Fetch NYC 311 noise complaints (2020-01-01 through 2024-12-31) with
-both `created_date` and `closed_date` so we can compute per-complaint
-resolution time. Because `nyc311` v1.0's canonical `$select` fragment
-omits `closed_date` (see `AUDIT.md` §2), we bypass the SDK's
-`cached_fetch` helper and call Socrata directly.
+Fetch NYC 311 noise complaints (2020-01-01 through 2026-06-30) via
+`nyc311.pipeline.bulk_fetch` (v1.0.1+ ships `closed_date` in the
+default `$select`, closing the previous Socrata-bypass workaround).
+
+**Sampling strategy**: bulk_fetch downloads the full population
+(~3.75 M noise complaints split per-borough into 5 CSVs). We then
+restrict to **day 1 of every month** client-side (~120 k rows) for
+the analysis panel. This keeps the within-cell sample sizes tractable
+(every CB × month observed with ~150-500 records) and matches the
+original sampling rationale; the difference vs the previous run is
+that we now have the full population available to validate that
+day-1 distributions don't differ from full-month distributions
+(discussed in `AUDIT.md` §3).
 
 **Sampling strategy.** 3.75 M Noise complaints across the five-year
 window is too heavy to stream into a notebook session; we restrict to
@@ -22,44 +30,44 @@ deep offsets; instead we walk the five-year window in **three-month
 slices** and page inside each slice with `$limit=5000`. First run:
 ~1-2 minutes.
 
-Output: `data/cache/noise_d1_2020_2024.parquet` + sidecar
+Output: `data/cache/noise_d1_2020_2026.parquet` + sidecar
 `.meta.json` — the analysis panel for notebooks 02-05.
 
-**Loaded 121,717 NYC 311 noise-complaint records (days 1-3 of each month, 2020-2024)**
+**Loaded 164,515 NYC 311 noise-complaint records (day 1 of each month, 2020–2026)**
 
 | field | value |
 | --- | --- |
-| `n_records` | `121717` |
+| `n_records` | `164515` |
 | `date_range_start` | 2020-01-01 |
-| `date_range_end` | 2024-12-01 |
-| `n_boroughs` | `6` |
+| `date_range_end` | 2026-06-01 |
+| `n_boroughs` | `5` |
 | `n_community_boards` | `76` |
-| `n_with_closed_date` | `120938` |
-| `pct_closed` | `99.36` |
+| `n_with_closed_date` | `163018` |
+| `pct_closed` | `99.09` |
 
 
 **Resolved-complaint subsample with derived resolution_hours; bounded (0, 365d]**
 
 | field | value |
 | --- | --- |
-| `n_records` | `119873` |
-| `n_dropped` | `1844` |
-| `resolution_hours_median` | `0.76` |
-| `resolution_hours_mean` | `35.88` |
-| `resolution_hours_p90` | `14.62` |
-| `resolution_hours_p99` | `1142` |
+| `n_records` | `161862` |
+| `n_dropped` | `2653` |
+| `resolution_hours_median` | `0.86` |
+| `resolution_hours_mean` | `39.06` |
+| `resolution_hours_p90` | `20.43` |
+| `resolution_hours_p99` | `1056` |
 
 
-**Community-board × month panel: 3,496 cells across 60 months**
+**Community-board × month panel: 4,559 cells across 78 months**
 
 | field | value |
 | --- | --- |
-| `n_cells` | `3496` |
-| `n_community_boards` | `68` |
-| `n_months` | `60` |
+| `n_cells` | `4559` |
+| `n_community_boards` | `69` |
+| `n_months` | `78` |
 | `start` | 2020-01 |
-| `end` | 2024-12 |
-| `mean_cells_per_month` | `58.3` |
+| `end` | 2026-06 |
+| `mean_cells_per_month` | `58.4` |
 
 
 ![fig1_temporal_overview](../../artifacts/figures/figure-1-temporal.png)

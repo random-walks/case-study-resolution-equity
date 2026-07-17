@@ -324,3 +324,49 @@ Disable via `[journal] enabled = false` in `jellycell.toml`.
 - `artifacts/changepoints.json` (346 B) — PELT change-points on resolution-hours and complaint-volume series
 - `artifacts/stl_components_table.parquet` (2.4 KB) — Table 2. STL decomposition + PELT change-points, city-wide 2020–2026.
 - `artifacts/figures/figure-2-stl.png` (130.2 KB)
+
+## 2026-07-17T14:24:33+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 5 ran · 0 cached · 0 errored · 13117ms
+
+**Artifacts:**
+- `artifacts/raw_records_summary.json` (197 B) — Loaded 164,515 NYC 311 noise-complaint records (day 1 of each month, 2020–2026)
+- `artifacts/clean_records.parquet` (6.0 MB)
+- `artifacts/clean_records_summary.json` (183 B) — Resolved-complaint subsample with derived resolution_hours; bounded (0, 365d]
+- `artifacts/panel.parquet` (97.9 KB)
+- `artifacts/panel_summary.json` (141 B) — Community-board × month panel: 4,559 cells across 78 months
+- `artifacts/borough_descriptive.parquet` (6.9 KB) — Table 1. Community-board × month panel descriptives by NYC borough (2020–2026 Noise complaints, day-1 sample).
+- `artifacts/figures/figure-1-temporal.png` (114.7 KB)
+
+## 2026-07-17T14:24:35+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 0 ran · 5 cached · 0 errored · 705ms
+
+## 2026-07-17T14:24:50+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 14479ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (143.9 KB)
+- `artifacts/panel_eq_summary.json` (114 B) — Panel with z-standardized covariates for equity regressions
+- `artifacts/twfe_results.json` (1.7 KB) — Four-model OLS/TWFE equity regressions; HC1 in M1-M3, cluster-on-board in M4.
+- `artifacts/theil.json` (478 B) — Theil T decomposition: between- vs within-borough inequality in resolution hours
+- `artifacts/oaxaca_blinder.json` (592 B) — Oaxaca-Blinder decomposition (Manhattan vs Bronx) on seasonality-controlled gap
+- `artifacts/equity_coefficients.parquet` (5.9 KB) — Table 3. Equity regressions: standardized β per +1 SD of borough demographic exposure on monthly community-board mean resolution hours.
+- `artifacts/theil_table.parquet` (2.4 KB) — Table 4. Theil T decomposition and Oaxaca-Blinder gap between highest- and lowest-income boroughs.
+- `artifacts/figures/figure-3-borough-trajectories.png` (112.9 KB)
+
+## 2026-07-17T14:24:52+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 1 ran · 5 cached · 0 errored · 1014ms
+
+**Artifacts:**
+- `artifacts/spatial_sweep_table.parquet` (4.4 KB) — Table 5. Moran's I sensitivity to distance-band weights (1 km, 2 km, 5 km); 999-permutation p-values.
+
+## 2026-07-17T14:24:53+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 1 ran · 2 cached · 0 errored · 836ms
+
+## 2026-07-17T14:27:50+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 0 ran · 6 cached · 0 errored · 709ms
