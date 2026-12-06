@@ -19,4 +19,7 @@ jobs:
       - name: Install locked environment
         run: uv sync --locked
       - name: Lint notebooks and artifacts
-        run: uv run jellycell lint
+        # site/ (rendered HTML) is gitignored but declared in jellycell.toml
+        run: |
+          mkdir -p site
+          uv run jellycell lint
