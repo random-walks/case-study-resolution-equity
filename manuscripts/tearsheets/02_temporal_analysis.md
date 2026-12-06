@@ -1,6 +1,6 @@
 # 02 — Temporal analysis
 
-> **Tearsheet** for [`notebooks/02_temporal_analysis.py`](../../notebooks/02_temporal_analysis.py) · [HTML report](../../site/02_temporal_analysis.html) · last run `2026-07-15T22:48:23+00:00`
+> **Tearsheet** for [`notebooks/02_temporal_analysis.py`](../../notebooks/02_temporal_analysis.py) · [HTML report](../../site/02_temporal_analysis.html) · last run `2026-12-06T00:39:05+00:00`
 
 Two things to establish before inferential work:
 
@@ -22,8 +22,8 @@ Engines: `factor_factory.engines.stl` (sktime wrapper) and
 | field | value |
 | --- | --- |
 | `n_months` | `78` |
-| `mean_resolution_hours_overall` | `45.16` |
-| `mean_resolution_hours_sd` | `66.65` |
+| `mean_resolution_hours_overall` | `12.07` |
+| `mean_resolution_hours_sd` | `15.34` |
 | `min_month` | 2020-01-01 |
 | `max_month` | 2026-06-01 |
 
@@ -32,14 +32,14 @@ Engines: `factor_factory.engines.stl` (sktime wrapper) and
 
 | field | value |
 | --- | --- |
-| `seasonal_amplitude_hours` | `139.7` |
-| `trend_range_hours` | `50.15` |
-| `residual_sd_hours` | `60.91` |
-| `variance_share_seasonal` | `0.114` |
-| `variance_share_trend` | `0.038` |
-| `variance_share_residual` | `0.835` |
-| `peak_month_of_year` | `12` |
-| `trough_month_of_year` | `9` |
+| `seasonal_amplitude_hours` | `14.39` |
+| `trend_range_hours` | `4.07` |
+| `residual_sd_hours` | `14.64` |
+| `variance_share_seasonal` | `0.038` |
+| `variance_share_trend` | `0.006` |
+| `variance_share_residual` | `0.911` |
+| `peak_month_of_year` | `2` |
+| `trough_month_of_year` | `7` |
 
 
 **PELT change-points on resolution-hours and complaint-volume series**

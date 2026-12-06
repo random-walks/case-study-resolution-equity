@@ -1,20 +1,21 @@
 # 04 — Spatial analysis
 
-> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-07-17T14:24:51+00:00`
+> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-12-06T05:13:01+00:00`
 
 Community-board resolution-time averages are aggregates of
 geotagged points. Two questions:
 
 1. **Is the resolution-time equity gap spatially clustered?** We
-   compute global Moran's *I* on the pooled full-window cell-mean
-   resolution time, at three distance-band weight matrices
-   (1 km, 2 km, 5 km) for sensitivity per
-   `.claude/skills/diagnostics-aggressive.md` §Spatial.
+   compute global Moran's *I* on the pooled full-window mean
+   resolution time (helicopter complaints excluded, as in the panel),
+   with k-nearest-neighbour weights for k = 4, 6, 8. An earlier version
+   used 1/2/5 km distance bands; at community-board scale the 2 km band
+   left most boards with no neighbour (0.44 on average), so the test
+   had almost nothing to work with.
 2. **Where are the local clusters?** We classify every community
-   board into LISA categories (HH / LL / HL / LH / ns) using the
-   2 km-band weights — the middle specification.
+   board into LISA categories (HH / LL / HL / LH / ns) using k = 6.
 
-Engine: hand-rolled Moran's I / LISA (distance-band weights, no
+Engine: hand-rolled Moran's I / LISA (k-NN weights, no
 pysal dependency) — `factor_factory.engines.spatial` expects a
 per-record Panel with `(latitude, longitude)`, and our outcome is a
 CB-aggregated float, not a per-record panel (AUDIT.md §6). Community-
@@ -27,9 +28,9 @@ Brooklyn / Queens shorelines.
 
 | field | value |
 | --- | --- |
-| `n_cb` | `69` |
-| `mean_resolution_hours_overall` | `35.54` |
-| `range` | `[0.15, 445.91]` |
+| `n_cb` | `75` |
+| `mean_resolution_hours_overall` | `9.33` |
+| `range` | `[0.43, 32.99]` |
 
 
 **Real CB representative-point centroids via nyc-geo-toolkit 0.4.0**
@@ -37,19 +38,27 @@ Brooklyn / Queens shorelines.
 | field | value |
 | --- | --- |
 | `n_cb_geocoded` | `59` |
-| `n_unmatched` | `10` |
+| `n_unmatched` | `16` |
 | `method` | nyc_geo_toolkit.centroids_from_boundaries(layer='community_district', represe… |
 | `lon_range` | `[-74.19335928887692, -73.73659077107428]` |
 | `lat_range` | `[40.53814974976295, 40.891925570855705]` |
 
 
-**Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns**
+**Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns**
 
 | field | value |
 | --- | --- |
-| `band_km` | `2` |
+| `k` | `6` |
 | `n_cb` | `59` |
-| `label_counts.ns` | `59` |
+| `n_significant_uncorrected` | `13` |
+| `n_significant_bh_fdr_05` | `6` |
+| `label_counts.ns` | `46` |
+| `label_counts.HH` | `9` |
+| `label_counts.LL` | `3` |
+| `label_counts.HL` | `1` |
+| `HH_boroughs.MANHATTAN` | `7` |
+| `HH_boroughs.BROOKLYN` | `2` |
+| `LL_boroughs.BRONX` | `3` |
 
 
 ![fig4_lisa_map](../../artifacts/figures/figure-4-lisa.png)

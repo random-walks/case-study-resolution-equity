@@ -1,13 +1,13 @@
 [project]
 name = "case-study-resolution-equity"
-version = "1.0.0"
+version = "1.1.0"
 description = "NYC 311 noise-complaint resolution-time equity across demographic geography (jellycell + factor-factory + nyc311)"
 requires-python = ">=3.12"
 dependencies = [
   "pandas>=2.2",
   "pyarrow>=18",
   "jellycell[server]>=1.4.0,<2",
-  "factor-factory[did,spatial,inequality,changepoint,stl]>=1.0.2,<2",
+  "factor-factory[did,spatial,inequality,changepoint,stl]>=1.0.3,<2",
   # 1.0.4 fixes the bulk_fetch CSV closed_date/timestamp regression
   # (random-walks/nyc311#28) this analysis needs for hour-grain resolution
   # time; the released 1.0.3 truncated timestamps to whole days.

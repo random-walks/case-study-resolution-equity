@@ -4,44 +4,62 @@
 
 ## Pipeline
 
-- NYC 311 noise-complaint records fetched: **164,515** (day 1 of each month, 2020-01-01 → 2026-06-30)
-- Records with closed_date: **99.1%** of the pull
-- Usable panel (resolution time in (0 h, 365 d]): **161,862** complaints
-- Panel dimensions: **4,559 cells** across **69** community boards × **78** months
+- NYC 311 noise-complaint records: **4,945,716** (full population, 2020-01-01 → 2026-06-30; about 760,879 a year)
+- Records with closed_date: **99.2%**
+- Usable records (resolution time in (0 h, 365 d]): **4,863,365**
+- Panel (helicopter complaints excluded): **5,407 cells**, 75 board codes × 78 months
+- Median resolution **0.87 h**; mean 44.01 h; 90th percentile 14.76 h; 91.9% closed within 24 h
+- Complaints open longer than 24 h account for **96%** of all resolution hours
+- Day-1-of-month subsample (used by an earlier version) vs full population: monthly-mean correlation 0.65
 
-- Median resolution time: **0.86 hours**
-- Mean resolution time: **39.06 hours**
-- 90th-percentile resolution time: **20.43 hours**
+## By borough (all complaints)
 
-## Temporal structure
+| Borough | Median (h) | p90 (h) | ≤ 24 h | Mean (h) | Helicopter share | Mean excl. helicopter (h) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bronx | 1.27 | 12.1 | 94.2% | 13.0 | 0.05% | 12.2 |
+| Brooklyn | 0.77 | 8.0 | 92.7% | 31.5 | 1.13% | 10.7 |
+| Manhattan | 0.68 | 52.6 | 87.8% | 82.0 | 4.67% | 13.0 |
+| Queens | 0.95 | 10.5 | 92.6% | 59.3 | 2.69% | 8.0 |
+| Staten Island | 0.73 | 12.2 | 91.4% | 35.3 | 0.78% | 12.1 |
 
-- STL seasonal amplitude (peak - trough): **139.71 hours**
-- Seasonal share of variance: **0.114**
-- Peak month (1-12): **12**; trough month: **9**
-- PELT change-points on resolution series: none
-- PELT change-points on volume series: none
+## By routing agency
 
-## Equity regressions
+| Borough | NYPD median (h) | NYPD p90 (h) | NYPD ≤ 24 h | DEP median (h) | Helicopter (EDC) median (h) | Helicopter share of total hours |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bronx | 1.22 | 10.2 | 95.7% | 62.3 | 983 | 6% |
+| Brooklyn | 0.67 | 2.9 | 99.9% | 67.1 | 825 | 66% |
+| Manhattan | 0.55 | 2.4 | 100.0% | 63.8 | 840 | 85% |
+| Queens | 0.81 | 4.0 | 99.7% | 40.7 | 1029 | 87% |
+| Staten Island | 0.63 | 2.3 | 99.9% | 58.9 | 2530 | 66% |
 
-- **M1 (pooled OLS, poverty only, HC1):** β = **-12.652 hours** per +1 SD of borough poverty rate, SE = 1.954, 95% CI [-16.481, -8.823], *t* = -6.48, *p* < .001
-- **M2 (full demographics):** poverty β = **+49.385** (*p* = .004); %non-Hispanic Black β = **+34.616** (*p* = .018); %age-65+ β = **+94.929** (*p* < .001)
-- **M4 (TWFE, poverty × post-COVID, cluster-on-board SE):** β = **-7.248 hours** (*p* = .425)
+- Bronx minus Manhattan mean gap: **-69.0 h**. Agency mix accounts for 113% of it; complaint type × descriptor mix for 115% (Kitagawa decomposition).
 
-## Inequality decomposition
+## Temporal structure (city-wide monthly mean, helicopter excluded)
 
-- Theil T (overall): **2.0878**
-- Between-borough share: **8.7%**
-- Within-borough share: **91.3%**
-- Oaxaca-Blinder (Bronx - Manhattan) gap: **-64.62 hours**
-- Unexplained (returns) share: 100.5%
+- STL seasonal amplitude: **14.39 h**; seasonal share of variance 0.038; residual share 0.911
+- Seasonal peak February; trough July
+- PELT change-points: resolution none; volume none
 
-## Spatial
+## Borough demographics (N = 5 boroughs)
 
-- Moran's *I* @ 1 km: **undefined (no CB pairs in band)**; @ 2 km: **+0.102** (*p*_perm = .380); @ 5 km: **+0.107**
-- LISA cluster counts (2 km band): HH = 0; LL = 0; HL = 0; LH = 0; ns = 59
+- Spearman ρ, poverty vs mean / median / ≤24 h share (excluding helicopter): +0.3 / +0.5 / +0.2; exact *p* = .683 / = .450 / = .783
+- Spearman ρ, poverty vs mean / median / ≤24 h share (all complaints): -0.6 / +0.5 / +0.7; exact *p* = .350 / = .450 / = .233
+- Cell-level OLS on borough poverty: β = -1.28 h per +1 SD. HC1: *t*(5405) = -6.17. Clustered on borough: *t*(4) = -1.01, *p* = .369
+
+## Inequality decomposition (Theil T, mean resolution hours)
+
+- Board × month cells: T = 0.3959; between boroughs 11.6%, between boards within borough 39.0%, within board across months 49.4%
+- 59 pooled board means: T = 0.1831; between boroughs **28.7%**, within borough **71.3%**
+
+## Spatial (pooled board means, k-nearest-neighbour weights)
+
+- k = 4: Moran's *I* = **+0.546**, *z* = 6.94, *p*_perm < .001
+- k = 6: Moran's *I* = **+0.511**, *z* = 8.01, *p*_perm < .001
+- k = 8: Moran's *I* = **+0.478**, *z* = 8.76, *p*_perm < .001
+- LISA (k = 6, 59 boards): HH = 9, LL = 3, HL = 1, LH = 0, ns = 46; 6 boards survive a Benjamini-Hochberg correction
 
 ## Citation
 
-Engines: `factor-factory` 1.0.3 (`stl`, `changepoint`, `inequality` families); `statsmodels` 0.14 for panel regression and the Oaxaca-Blinder twofold decomposition; spatial routines hand-rolled for distance-band sensitivity. Data: NYC Open Data — 311 Service Requests (`erm2-nwe9`), fetched via `nyc311.pipeline.bulk_fetch` (see `data/README.md`).
+Engines: `factor-factory` 1.0.3 (`stl`, `changepoint`, `inequality` families); `statsmodels` 0.14.6; spatial routines hand-rolled (k-NN weights); `nyc-geo-toolkit` 0.4.1 for board centroids; `jellycell` 1.4.0. Data: NYC Open Data — 311 Service Requests (`erm2-nwe9`), fetched via `nyc311` 1.0.4 `pipeline.bulk_fetch` (see `data/README.md`).
 
-*Project:* case-study-resolution-equity; *version:* 1.0.0; *regenerated:* stable; *author:* [Blaise Albis-Burdige](https://blaiseab.com).
+*Project:* case-study-resolution-equity; *version:* 1.1.0; *regenerated:* stable; *author:* [Blaise Albis-Burdige](https://blaiseab.com).

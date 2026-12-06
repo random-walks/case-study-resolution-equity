@@ -1,14 +1,14 @@
 # Data
 
-This showcase fetches NYC 311 noise-complaint records from the Socrata
+This study fetches NYC 311 noise-complaint records from the Socrata
 Open Data API's 311 Service Requests dataset (`erm2-nwe9`) via
-`nyc311.pipeline.bulk_fetch`, then samples the result client-side down
-to a day-1-of-month analysis panel. Both stages cache under
-`data/cache/` (git-ignored): the full per-borough CSVs under
-`data/cache/bulk/`, and the analysis panel at
-`data/cache/noise_d1_2020_2026.parquet`.
+`nyc311.pipeline.bulk_fetch` and analyses the full population. Both
+stages cache under `data/cache/` (git-ignored): the per-borough CSVs
+under `data/cache/bulk/`, the parsed records at
+`data/cache/noise_2020_2026.parquet`, and the cleaned record-level table
+at `data/cache/clean_records.parquet`.
 
-## bulk_fetch + client-side day-1 sampling
+## bulk_fetch
 
 `nyc311 >= 1.0.4` ships full-timestamp `closed_date` in its `bulk_fetch`
 CSV cache. Earlier releases had a cache defect — through 1.0.3 the
@@ -30,28 +30,25 @@ bulk_fetch(
 )
 ```
 
-`bulk_fetch` downloads the full population (~3.75 M complaints) split
-per-borough into five CSVs cached under `data/cache/bulk/`
-(git-ignored). That population is too heavy to carry into the analysis
-panel directly, so notebook 01 restricts client-side to **day 1 of
-every month** (164,515 of 4,945,716 rows) and writes the result to
-`data/cache/noise_d1_2020_2026.parquet` with a sidecar `.meta.json`.
-This keeps within-cell sample sizes tractable (every community-board ×
-month cell observed with roughly 150-500 records); the sampling
-rationale and its validation against full-month distributions are
-discussed in `AUDIT.md` §3.
+`bulk_fetch` downloads the full population (4,945,716 complaints,
+about 1.5 GB) split per borough into five CSVs cached under
+`data/cache/bulk/`. Notebook 01 parses them into
+`data/cache/noise_2020_2026.parquet` with a sidecar `.meta.json`; the
+analysis uses every record. (An earlier version kept only complaints
+filed on day 1 of each month; `AUDIT.md` §3 explains why that was
+dropped.)
 
 ## Offline-reproducible rerun
 
 ```bash
 # from the repo root
-rm -rf data/cache/   # clears both the analysis parquet and the bulk CSVs
+rm -rf data/cache/   # clears the bulk CSVs and both parquet caches
 uv run jellycell run notebooks/01_load_and_explore.py
 ```
 
-First run: ~30-60 minutes — `bulk_fetch` pulls the full ~3.75 M-row
+First run: about 30-60 minutes; `bulk_fetch` pulls the full 4.9 M-row
 population over Socrata, rate-limit dependent (see root `README.md`).
-Subsequent runs: cache hits, <5 s.
+Subsequent runs read the cache; notebook 01 takes about 15 s.
 
 ## Demographic covariates
 
@@ -64,3 +61,10 @@ of the showcase operates at the **community-district × month** level.
 Demographic context enters via borough-level ACS aggregates bundled in
 `data/acs_borough_2022.csv` (hand-assembled from the ACS 5-year
 summary file). See `AUDIT.md` §1 for the full limitation.
+
+## Data terms
+
+NYC 311 data are published by the City of New York on NYC Open Data
+under its [Terms of Use](https://www.nyc.gov/home/terms-of-use.page).
+American Community Survey estimates are U.S. Census Bureau products in
+the public domain.

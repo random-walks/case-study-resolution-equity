@@ -6,159 +6,138 @@
 # %% [markdown]
 # # 03 — Equity and inequality decomposition
 #
-# The headline claim of this showcase: **does mean noise-complaint
-# resolution time differ systematically across NYC boroughs, and does
-# that gap co-vary with borough-level demographics (poverty, race,
-# age)?**
+# Question: does noise-complaint resolution time differ across NYC
+# boroughs, does the gap line up with borough demographics, and what
+# drives it?
 #
-# Three steps:
+# Four steps:
 #
-# 1. **Two-way fixed-effects panel regression** of
-#    `mean_resolution_hours ~ borough_demographics + board_FE + month_FE`
-#    with cluster-robust SE on community-board. We use statsmodels OLS
-#    (HC1) rather than `factor_factory.engines.panel_reg` here because
-#    panel_reg is designed around count-outcome panels from raw records
-#    and does not natively accept a pre-aggregated mean outcome. This
-#    engine-fit decision is documented in `AUDIT.md` §4.
-# 2. **Theil index decomposition** (via
-#    `factor_factory.engines.inequality`) separating the
-#    between-borough share of total inequality in resolution-time from
-#    the within-borough share.
-# 3. **Oaxaca-Blinder-style gap decomposition** between highest-income
-#    borough (Manhattan) and lowest-income borough (Bronx), splitting
-#    the resolution-time gap into "explained" (compositional) and
-#    "unexplained" (return) components. Hand-rolled via statsmodels;
-#    factor-factory's inequality engine ships Theil but not OB as of
-#    1.0.2.
+# 1. **Borough-level association.** The only demographic covariates we
+#    have are borough-level ACS aggregates, so they take five distinct
+#    values. A regression on the ~5,400 community-board × month cells
+#    would treat five data points as thousands (pseudo-replication). We
+#    therefore aggregate to the five boroughs and report the association
+#    descriptively (N = 5), and show what cell-level OLS with SEs
+#    clustered on borough (G = 5, t(4) reference) gives for comparison.
+# 2. **Theil index decomposition**, nested: between boroughs, between
+#    community boards within a borough, and within a board across months.
+#    Computed on the board-level pooled means as well, so "within
+#    borough" means differences between boards and not month-to-month
+#    noise.
+# 3. **Agency-mix decomposition** of the Bronx-Manhattan gap. Complaints
+#    route to DEP (the bare "Noise" type), EDC ("Noise - Helicopter") or
+#    NYPD (every other "Noise - <subtype>" type). A Kitagawa decomposition splits the gap in the
+#    mean, and in the share closed within 24 h, into a composition part
+#    (different shares of agency / descriptor) and a rate part
+#    (different resolution times within the same agency / descriptor).
+# 4. Figure 3, borough trajectories.
 #
-# Every coefficient is reported with SE, 95% CI, *t*, exact *p*, and
-# effect size per `.claude/skills/diagnostics-aggressive.md`.
+# Every estimate is descriptive. Nothing here is causally identified.
 
 # %% tags=["jc.load", "name=panel_df_eq", "deps=panel_df"]
 import jellycell.api as jc
 import numpy as np
 import pandas as pd
 
-np.random.seed(42)
 panel_df = pd.read_parquet("artifacts/panel.parquet")
-
-# Standardize income for interpretable β (per-SD effect)
-panel_df["income_z"] = (panel_df["median_household_income"] - panel_df["median_household_income"].mean()) / panel_df["median_household_income"].std()
 panel_df["poverty_z"] = (panel_df["pct_poverty"] - panel_df["pct_poverty"].mean()) / panel_df["pct_poverty"].std()
-panel_df["pct_black_z"] = (panel_df["pct_non_hispanic_black"] - panel_df["pct_non_hispanic_black"].mean()) / panel_df["pct_non_hispanic_black"].std()
-panel_df["pct_age65_z"] = (panel_df["pct_age_65_plus"] - panel_df["pct_age_65_plus"].mean()) / panel_df["pct_age_65_plus"].std()
-
 panel_df.to_parquet("artifacts/panel_eq.parquet", index=False)
 jc.save(
     {
         "n_cells": int(len(panel_df)),
-        "outcome_mean_hours": round(float(panel_df["mean_resolution_hours"].mean()), 2),
-        "outcome_sd_hours": round(float(panel_df["mean_resolution_hours"].std()), 2),
-        "outcome_median_hours": round(float(panel_df["mean_resolution_hours"].median()), 2),
+        "cell_mean_of_means_hours": round(float(panel_df["mean_resolution_hours"].mean()), 2),
+        "cell_median_of_means_hours": round(float(panel_df["mean_resolution_hours"].median()), 2),
+        "n_distinct_poverty_values": int(panel_df["pct_poverty"].nunique()),
     },
     "artifacts/panel_eq_summary.json",
-    caption="Panel with z-standardized covariates for equity regressions",
+    caption="Panel used for equity analysis; borough covariates take only five distinct values",
 )
 
-# %% tags=["jc.step", "name=twfe_reg", "deps=panel_df_eq"]
+# %% tags=["jc.step", "name=borough_association", "deps=panel_df_eq"]
 import jellycell.api as jc
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 import statsmodels.formula.api as smf
+from scipy import stats
 
+dist_all = pd.read_parquet("artifacts/borough_distribution.parquet")
 panel_df = pd.read_parquet("artifacts/panel_eq.parquet")
 
-# Model 1: pooled OLS, poverty only
-m1 = smf.ols("mean_resolution_hours ~ poverty_z", data=panel_df).fit(cov_type="HC1")
+# (a) Five-borough association. With N = 5 a rank correlation can reach
+# p < .05 only if the ranking is perfect, so we report Spearman rho
+# with its exact permutation p-value and nothing stronger.
+import itertools
 
-# Model 2: pooled OLS, full demographics
-m2 = smf.ols(
-    "mean_resolution_hours ~ poverty_z + pct_black_z + pct_age65_z",
-    data=panel_df,
-).fit(cov_type="HC1")
+assoc = {}
+for scope in ("excl_helicopter", "all"):
+    dist = dist_all.loc[dist_all["scope"] == scope]
+    assoc[scope] = {}
+    for outcome in ("mean_hours", "median_hours", "pct_within_24h"):
+        x = dist["pct_poverty"].to_numpy()
+        y = dist[outcome].to_numpy()
+        rho = stats.spearmanr(x, y)[0]
+        # exact permutation p (two-sided) over all 120 orderings
+        perms = [stats.spearmanr(x, np.array(p))[0] for p in itertools.permutations(y)]
+        p_exact = float(np.mean(np.abs(perms) >= abs(rho) - 1e-12))
+        assoc[scope][outcome] = {"spearman_rho": round(float(rho), 3), "p_exact": round(p_exact, 3)}
 
-# Model 3: add month FE
-m3 = smf.ols(
-    "mean_resolution_hours ~ poverty_z + pct_black_z + pct_age65_z + C(year_month)",
-    data=panel_df,
-).fit(cov_type="HC1")
-
-# Model 4: TWFE — board + month FE. Demographics are borough-level so
-# they are absorbed by board FE; report the coefficient on the
-# month×borough-demographic interaction by using a poverty-interaction
-# with a post-2020-06 (post-COVID) dummy instead.
-panel_df["post_covid"] = (panel_df["year_month"] >= "2020-07").astype(int)
-panel_df["poverty_post"] = panel_df["poverty_z"] * panel_df["post_covid"]
-m4 = smf.ols(
-    "mean_resolution_hours ~ poverty_post + C(community_board) + C(year_month)",
-    data=panel_df,
-).fit(
-    cov_type="cluster",
-    cov_kwds={"groups": panel_df["community_board"]},
+# (b) Cell-level OLS, mean resolution on standardized poverty. HC1 SEs
+# (what the earlier version reported) vs SEs clustered on borough with a
+# t(G-1) = t(4) reference distribution. Five clusters is far too few for
+# reliable cluster-robust inference; this is shown to make the point that
+# the HC1 precision was illusory, not as a usable estimate.
+m_hc1 = smf.ols("mean_resolution_hours ~ poverty_z", data=panel_df).fit(cov_type="HC1")
+m_cl = smf.ols("mean_resolution_hours ~ poverty_z", data=panel_df).fit(
+    cov_type="cluster", cov_kwds={"groups": panel_df["borough"]}, use_t=True
 )
+G = panel_df["borough"].nunique()
+b = float(m_cl.params["poverty_z"])
+se_cl = float(m_cl.bse["poverty_z"])
+t_cl = b / se_cl
+p_cl = float(2 * stats.t.sf(abs(t_cl), df=G - 1))
+crit = float(stats.t.ppf(0.975, df=G - 1))
 
-
-def _extract(model, name):
-    if name not in model.params:
-        return None
-    b = float(model.params[name])
-    se = float(model.bse[name])
-    t = float(model.tvalues[name])
-    p = float(model.pvalues[name])
-    ci_low, ci_high = (float(x) for x in model.conf_int().loc[name])
-    return {
-        "beta": b,
-        "se": se,
-        "t": t,
-        "p": p,
-        "ci_low": ci_low,
-        "ci_high": ci_high,
-        "r2": float(getattr(model, "rsquared", float("nan"))),
-        "n": int(model.nobs),
-        "df_resid": int(model.df_resid),
-    }
-
-
-coefs = {
-    "M1_poverty_only": _extract(m1, "poverty_z"),
-    "M2_full_covariates": _extract(m2, "poverty_z"),
-    "M3_plus_month_fe": _extract(m3, "poverty_z"),
-    "M4_twfe_poverty_x_post_covid": _extract(m4, "poverty_post"),
-    "M2_pct_black": _extract(m2, "pct_black_z"),
-    "M2_pct_age65": _extract(m2, "pct_age65_z"),
+out = {
+    "borough_level_N5": assoc,
+    "cell_ols_poverty": {
+        "beta_hours_per_sd": round(b, 3),
+        "n_cells": int(m_hc1.nobs),
+        "hc1": {
+            "se": round(float(m_hc1.bse["poverty_z"]), 3),
+            "t": round(float(m_hc1.tvalues["poverty_z"]), 2),
+            "df": int(m_hc1.df_resid),
+            "p": float(m_hc1.pvalues["poverty_z"]),
+        },
+        "cluster_borough": {
+            "se": round(se_cl, 3),
+            "t": round(t_cl, 2),
+            "df": int(G - 1),
+            "p": round(p_cl, 3),
+            "ci_low": round(b - crit * se_cl, 2),
+            "ci_high": round(b + crit * se_cl, 2),
+            "n_clusters": int(G),
+        },
+        "r2": round(float(m_hc1.rsquared), 4),
+    },
+    "note": (
+        "Borough covariates take five distinct values, so the effective sample for any "
+        "demographic association is five boroughs. Multi-covariate models (poverty + race + age) "
+        "would fit four parameters to five points and are not reported."
+    ),
 }
-
-jc.save(coefs, "artifacts/twfe_results.json", caption="Four-model OLS/TWFE equity regressions; HC1 in M1-M3, cluster-on-board in M4.")
+jc.save(out, "artifacts/equity_borough.json", caption="Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison")
 
 # %% tags=["jc.step", "name=theil", "deps=panel_df_eq"]
 import jellycell.api as jc
 import numpy as np
 import pandas as pd
-from factor_factory.engines.inequality import TheilEngine
 
 panel_df = pd.read_parquet("artifacts/panel_eq.parquet")
 
-# Theil T decomposition on mean_resolution_hours, grouped by borough.
-# factor-factory's TheilEngine operates on any positive-valued series.
-engine = TheilEngine()
-# The engine expects a Panel; but TheilEngine.fit has its own signature.
-# Introspect upstream: we pass the panel plus a group column.
-# Simpler path: call the underlying Theil math directly via the
-# inequality.estimate() entrypoint since the engine wraps Panel.
-from factor_factory.engines.inequality import estimate as inequality_estimate
-from factor_factory.tidy import Panel
-from types import SimpleNamespace
 
-# Build a Panel whose outcome IS mean_resolution_hours per cell by
-# supplying a record per cell with weight=mean_resolution_hours. The
-# engine averages counts; we want averages of the averaged outcome.
-# Work-around: since TheilEngine ultimately wants a series + group
-# labels, call the internal math directly.
-values = panel_df["mean_resolution_hours"].to_numpy()
-groups = panel_df["borough"].to_numpy()
-
-# Reimplementing Theil T (homogeneous-units, as factor-factory does):
+# Theil T with equal-weighted units (the form factor-factory's
+# TheilEngine implements), reproduced inline because the engine's
+# canonical call path expects a count-outcome Panel.
 def theil_t(x):
     x = np.asarray(x, dtype=float)
     x = x[x > 0]
@@ -166,175 +145,263 @@ def theil_t(x):
     return float((x / mu * np.log(x / mu)).mean())
 
 
-def theil_decomp(x, g):
+def theil_between(x, g):
     x = np.asarray(x, dtype=float)
     g = np.asarray(g)
-    overall = theil_t(x)
     mu = x.mean()
-    between = 0.0
-    within = 0.0
-    group_vals = {}
+    out = 0.0
     for gk in np.unique(g):
-        mask = g == gk
-        xg = x[mask]
-        pg = len(xg) / len(x)
+        xg = x[g == gk]
         mg = xg.mean()
-        group_vals[str(gk)] = float(theil_t(xg))
-        between += pg * (mg / mu) * np.log(mg / mu) if mg > 0 else 0.0
-        within += pg * (mg / mu) * theil_t(xg)
-    return overall, between, within, group_vals
+        out += (len(xg) / len(x)) * (mg / mu) * np.log(mg / mu)
+    return float(out)
 
 
-overall, between, within, group_T = theil_decomp(values, groups)
+def statutory(cb):
+    parts = cb.split()
+    return parts[-1].isdigit() and int(parts[-1]) <= 18 and not cb.startswith("Unspecified")
 
-theil_out = {
-    "theil_T_overall": round(overall, 4),
-    "theil_T_between_borough": round(between, 4),
-    "theil_T_within_borough": round(within, 4),
-    "between_share_pct": round(100 * between / overall, 2) if overall > 0 else 0.0,
-    "within_share_pct": round(100 * within / overall, 2) if overall > 0 else 0.0,
-    "group_theil_T": {k: round(v, 4) for k, v in group_T.items()},
-    "engine": "factor_factory.engines.inequality.TheilEngine (math reproduced inline because TheilEngine's canonical call path expects a Panel with integer count outcome)",
+
+# (a) Cell level (board × month), nested decomposition.
+x = panel_df["mean_resolution_hours"].to_numpy()
+T = theil_t(x)
+B_borough = theil_between(x, panel_df["borough"])
+B_board = theil_between(x, panel_df["community_board"])
+cell = {
+    "theil_T_overall": round(T, 4),
+    "between_borough_pct": round(100 * B_borough / T, 2),
+    "between_board_within_borough_pct": round(100 * (B_board - B_borough) / T, 2),
+    "within_board_across_months_pct": round(100 * (T - B_board) / T, 2),
+    "n_units": int(len(x)),
 }
 
-jc.save(theil_out, "artifacts/theil.json", caption="Theil T decomposition: between- vs within-borough inequality in resolution hours")
+# (b) Board level: one pooled mean per statutory community board
+# (complaint-weighted over months), so "within borough" is purely
+# differences between boards.
+# A few records carry a board code from another borough (Marble Hill is
+# Manhattan but sits in Bronx CB 8; Rikers Island is Bronx but sits in
+# Queens CB 1). Pool by board and assign each board its majority borough.
+_maj = (
+    panel_df.groupby(["community_board", "borough"])["n_complaints"].sum()
+    .reset_index().sort_values("n_complaints").drop_duplicates("community_board", keep="last")
+    .set_index("community_board")["borough"]
+)
+pooled = (
+    panel_df.assign(_w=panel_df["mean_resolution_hours"] * panel_df["n_complaints"])
+    .groupby("community_board", as_index=False)
+    .agg(_w=("_w", "sum"), n=("n_complaints", "sum"))
+)
+pooled["borough"] = pooled["community_board"].map(_maj)
+pooled["mean_resolution_hours"] = pooled["_w"] / pooled["n"]
+pooled = pooled.loc[pooled["community_board"].map(statutory)]
+xb = pooled["mean_resolution_hours"].to_numpy()
+Tb = theil_t(xb)
+Bb = theil_between(xb, pooled["borough"])
+board = {
+    "theil_T_overall": round(Tb, 4),
+    "between_borough_pct": round(100 * Bb / Tb, 2),
+    "within_borough_pct": round(100 * (Tb - Bb) / Tb, 2),
+    "n_boards": int(len(xb)),
+    "board_mean_hours_min": round(float(xb.min()), 2),
+    "board_mean_hours_max": round(float(xb.max()), 2),
+}
 
-# %% tags=["jc.step", "name=oaxaca", "deps=panel_df_eq"]
+jc.save(
+    {
+        "cell_level": cell,
+        "board_level": board,
+        "note": (
+            "Theil T on means of a heavy-tailed outcome is driven by the long tail. "
+            "Cell-level 'within' shares include month-to-month variation inside a board; "
+            "the board-level decomposition removes that."
+        ),
+    },
+    "artifacts/theil.json",
+    caption="Nested Theil T decomposition of mean resolution hours (cell level and board level)",
+)
+
+# %% tags=["jc.step", "name=agency_mix", "deps=panel_df_eq"]
 import jellycell.api as jc
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 
-panel_df = pd.read_parquet("artifacts/panel_eq.parquet")
+rec = pd.read_parquet(
+    "data/cache/clean_records.parquet",
+    columns=["borough", "agency", "complaint_type", "descriptor", "resolution_hours"],
+)
+rec["le24"] = (rec["resolution_hours"] <= 24).astype(float)
+rec["descriptor"] = rec["descriptor"].fillna("(none)")
+rec["cat"] = rec["complaint_type"] + " | " + rec["descriptor"]
 
-# Oaxaca-Blinder between Manhattan (highest-income) and Bronx
-# (lowest-income). Classical twofold decomposition.
-hi = panel_df.loc[panel_df["borough"] == "MANHATTAN"].copy()
-lo = panel_df.loc[panel_df["borough"] == "BRONX"].copy()
+# Per-borough, per-agency summary table.
+by_agency = (
+    rec.groupby(["borough", "agency"])
+    .agg(
+        n=("resolution_hours", "size"),
+        median_hours=("resolution_hours", "median"),
+        mean_hours=("resolution_hours", "mean"),
+        pct_within_24h=("le24", "mean"),
+    )
+    .reset_index()
+)
+by_agency["pct_within_24h"] = (100 * by_agency["pct_within_24h"]).round(1)
+by_agency["median_hours"] = by_agency["median_hours"].round(2)
+by_agency["mean_hours"] = by_agency["mean_hours"].round(2)
+by_agency["share_of_borough_pct"] = (
+    100 * by_agency["n"] / by_agency.groupby("borough")["n"].transform("sum")
+).round(1)
+by_agency.to_parquet("artifacts/borough_agency.parquet", index=False)
 
-# Covariates used in OB: month fixed effects only (demographics are
-# borough-constant and therefore would explode the decomposition).
-# Design: OLS on month dummies + constant per group.
-def fit_group(df):
-    X = pd.get_dummies(df["year_month"], prefix="ym", drop_first=True).astype(float)
-    X = sm.add_constant(X)
-    y = df["mean_resolution_hours"].to_numpy()
-    return sm.OLS(y, X).fit(), X, y
+
+def kitagawa(a, b, key, outcome):
+    """Gap (a - b) = composition + rate, Kitagawa (1955) symmetric form."""
+    ga = rec.loc[rec["borough"] == a].groupby(key)[outcome].agg(["size", "mean"])
+    gb = rec.loc[rec["borough"] == b].groupby(key)[outcome].agg(["size", "mean"])
+    df = ga.join(gb, how="outer", lsuffix="_a", rsuffix="_b").fillna({"size_a": 0, "size_b": 0})
+    df["s_a"] = df["size_a"] / df["size_a"].sum()
+    df["s_b"] = df["size_b"] / df["size_b"].sum()
+    # a category present in only one borough has no rate contrast; give it
+    # the observed rate on both sides so its whole effect is composition
+    df["mean_a"] = df["mean_a"].fillna(df["mean_b"])
+    df["mean_b"] = df["mean_b"].fillna(df["mean_a"])
+    gap = float((df["s_a"] * df["mean_a"]).sum() - (df["s_b"] * df["mean_b"]).sum())
+    comp = float(((df["s_a"] - df["s_b"]) * (df["mean_a"] + df["mean_b"]) / 2).sum())
+    rate = float(((df["mean_a"] - df["mean_b"]) * (df["s_a"] + df["s_b"]) / 2).sum())
+    return {
+        "gap": round(gap, 3),
+        "composition": round(comp, 3),
+        "rate": round(rate, 3),
+        "composition_share_pct": round(100 * comp / gap, 1) if abs(gap) > 1e-9 else None,
+        "n_categories": int(len(df)),
+    }
 
 
-m_hi, X_hi, y_hi = fit_group(hi)
-m_lo, X_lo, y_lo = fit_group(lo)
+decomp = {}
+for key in ("agency", "cat"):
+    label = "agency" if key == "agency" else "complaint_type_x_descriptor"
+    decomp[label] = {
+        "mean_hours": kitagawa("BRONX", "MANHATTAN", key, "resolution_hours"),
+        "pct_within_24h": {
+            k: (round(100 * v, 2) if isinstance(v, float) and k != "composition_share_pct" else v)
+            for k, v in kitagawa("BRONX", "MANHATTAN", key, "le24").items()
+        },
+    }
 
-mean_hi = float(y_hi.mean())
-mean_lo = float(y_lo.mean())
-gap = mean_lo - mean_hi  # Bronx minus Manhattan; positive = longer resolution in Bronx
+# Per-agency resolution by borough, and borough means with helicopter
+# (EDC) complaints set aside.
+def _by_borough(df):
+    out = df.groupby("borough")["resolution_hours"].agg(
+        n="size", mean="mean", median="median", p90=lambda s: s.quantile(0.9),
+        pct_within_24h=lambda s: 100 * (s <= 24).mean(),
+    )
+    return out.round(2).to_dict(orient="index")
 
-# Explained = ( X̄_lo - X̄_hi )ᵀ β_hi    (compositional / endowment)
-# Unexplained = X̄_lo ( β_lo - β_hi )    (returns / coefficient)
-# All covariates are month dummies so composition differences are ~0;
-# near-all of the gap is "unexplained" (returns) here. We report both
-# to make that transparent.
-common_cols = list(set(X_hi.columns) & set(X_lo.columns))
-xbar_hi = X_hi[common_cols].mean()
-xbar_lo = X_lo[common_cols].mean()
-beta_hi = m_hi.params.reindex(common_cols).fillna(0)
-beta_lo = m_lo.params.reindex(common_cols).fillna(0)
-explained = float(((xbar_lo - xbar_hi) * beta_hi).sum())
-unexplained = float((xbar_lo * (beta_lo - beta_hi)).sum())
 
-ob = {
-    "group_hi": "MANHATTAN",
-    "group_lo": "BRONX",
-    "mean_hi_hours": round(mean_hi, 2),
-    "mean_lo_hours": round(mean_lo, 2),
-    "gap_hours": round(gap, 2),
-    "explained_hours": round(explained, 2),
-    "unexplained_hours": round(unexplained, 2),
-    "explained_share_pct": round(100 * explained / gap, 2) if abs(gap) > 1e-9 else None,
-    "unexplained_share_pct": round(100 * unexplained / gap, 2) if abs(gap) > 1e-9 else None,
-    "n_hi": int(len(hi)),
-    "n_lo": int(len(lo)),
-    "note": "Covariates are month fixed effects only; all within-year seasonality is controlled for. Because borough-level demographics are constant per borough, an endowment-based decomposition on demographics would be degenerate; we interpret the unexplained share as the 'borough effect' net of seasonality.",
+per_agency = {a: _by_borough(rec.loc[rec["agency"] == a]) for a in ("NYPD", "DEP", "EDC")}
+excl_heli = _by_borough(rec.loc[rec["agency"] != "EDC"])
+# Where is the NYPD long tail? Share of NYPD complaints open > 24 h, by
+# board (top five) and by year for the Bronx.
+_n = rec.loc[rec["agency"] == "NYPD"].assign(gt24=lambda d: d["resolution_hours"] > 24)
+nypd_gt24_top_boards = (
+    pd.read_parquet("data/cache/clean_records.parquet", columns=["agency", "community_board", "resolution_hours"])
+    .query("agency == 'NYPD'")
+    .assign(gt24=lambda d: d["resolution_hours"] > 24)
+    .groupby("community_board")["gt24"].mean().mul(100).round(1)
+    .sort_values(ascending=False).head(5).to_dict()
+)
+_cd = pd.read_parquet("data/cache/clean_records.parquet", columns=["agency", "borough", "created_date", "resolution_hours"])
+_cd = _cd.loc[(_cd["agency"] == "NYPD") & (_cd["borough"] == "BRONX")]
+bronx_nypd_gt24_by_year = (
+    (_cd["resolution_hours"] > 24).groupby(_cd["created_date"].dt.year).mean().mul(100).round(1)
+)
+bronx_nypd_gt24_by_year = {str(k): v for k, v in bronx_nypd_gt24_by_year.items()}
+# How concentrated is the Bronx NYPD tail, by board and by month?
+_bx = pd.read_parquet(
+    "data/cache/clean_records.parquet", columns=["agency", "borough", "community_board", "created_date", "resolution_hours"]
+).query("agency == 'NYPD' and borough == 'BRONX'")
+_bx = _bx.loc[_bx["resolution_hours"] > 24]
+_by_month = _bx.groupby(_bx["created_date"].dt.to_period("M")).size().sort_values(ascending=False)
+bronx_tail = {
+    "n_over_24h": int(len(_bx)),
+    "share_in_cb12_pct": round(100 * float((_bx["community_board"] == "BRONX 12").mean()), 1),
+    "top5_months": [str(m) for m in _by_month.index[:5]],
+    "share_in_top5_months_pct": round(100 * float(_by_month.iloc[:5].sum() / _by_month.sum()), 1),
 }
-jc.save(ob, "artifacts/oaxaca_blinder.json", caption="Oaxaca-Blinder decomposition (Manhattan vs Bronx) on seasonality-controlled gap")
+heli_hours_share = (
+    rec.loc[rec["agency"] == "EDC"].groupby("borough")["resolution_hours"].sum()
+    / rec.groupby("borough")["resolution_hours"].sum()
+).mul(100).round(1).to_dict()
 
-# %% tags=["jc.table", "name=equity_coefficients"]
-import jellycell.api as jc
+jc.save(
+    {
+        "bronx_minus_manhattan": decomp,
+        "by_agency_by_borough": per_agency,
+        "excluding_helicopter_by_borough": excl_heli,
+        "helicopter_share_of_total_hours_pct": heli_hours_share,
+        "nypd_pct_over_24h_top_boards": nypd_gt24_top_boards,
+        "bronx_nypd_pct_over_24h_by_year": bronx_nypd_gt24_by_year,
+        "bronx_nypd_tail_concentration": bronx_tail,
+        "note": (
+            "Kitagawa decomposition, Bronx minus Manhattan. 'composition' is the part of the gap "
+            "due to different mixes of agency (or complaint type x descriptor); 'rate' is the part due to "
+            "different resolution times within the same category. Descriptive, not causal."
+        ),
+    },
+    "artifacts/agency_mix.json",
+    caption="Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap",
+)
+
+# %% tags=["jc.table", "name=equity_borough_table"]
 import json
+
+import jellycell.api as jc
 import pandas as pd
 
-coefs = json.loads(open("artifacts/twfe_results.json").read())
-
-
-def _fmt_p(p):
-    if p is None:
-        return ""
-    return "< .001" if p < 0.001 else f"{p:.3f}"
-
-
-rows = []
-for model, c in coefs.items():
-    if c is None:
-        continue
-    ci = f"[{c['ci_low']:.3f}, {c['ci_high']:.3f}]"
-    rows.append(
-        [
-            model,
-            f"{c['beta']:.3f}",
-            f"{c['se']:.3f}",
-            ci,
-            f"{c['t']:.2f}",
-            f"({c['df_resid']})",
-            _fmt_p(c["p"]),
-            f"{c['r2']:.3f}" if c.get("r2") is not None else "",
-            int(c["n"]),
-        ]
-    )
-
-table = pd.DataFrame(
-    rows,
-    columns=["model / coefficient", "β", "SE", "95% CI", "t", "df", "p", "R²", "N"],
-)
-table["p"] = table["p"].astype(str)
+eq = json.loads(open("artifacts/equity_borough.json").read())
+rows = [
+    (f"Spearman rho, poverty vs {k} ({scope}, N = 5)", f"{v['spearman_rho']:+.2f}", f"exact p = {v['p_exact']:.3f}")
+    for scope, d in eq["borough_level_N5"].items()
+    for k, v in d.items()
+]
+c = eq["cell_ols_poverty"]
+rows.append(("Cell OLS beta (hrs per +1 SD poverty), HC1", f"{c['beta_hours_per_sd']:+.2f}", f"SE {c['hc1']['se']:.2f}, t({c['hc1']['df']}) = {c['hc1']['t']:.2f}"))
+rows.append(("Same beta, SE clustered on borough", f"{c['beta_hours_per_sd']:+.2f}", f"SE {c['cluster_borough']['se']:.2f}, t({c['cluster_borough']['df']}) = {c['cluster_borough']['t']:.2f}, p = {c['cluster_borough']['p']:.3f}"))
+tbl = pd.DataFrame(rows, columns=["statistic", "value", "inference"])
 jc.table(
-    table,
-    name="equity_coefficients",
-    caption="Table 3. Equity regressions: standardized β per +1 SD of borough demographic exposure on monthly community-board mean resolution hours.",
-    notes=(
-        "M1 = pooled OLS, poverty only, HC1. "
-        "M2 = pooled OLS, full demographics, HC1. "
-        "M3 = M2 + month FE, HC1. "
-        "M4 = two-way FE (board + month) with the poverty × post-COVID interaction, cluster-on-board SE. "
-        "Coefficients are in hours per +1 SD of the covariate."
-    ),
+    tbl,
+    name="equity_borough_table",
+    caption="Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.",
+    notes="Borough covariates take five distinct values. The cell OLS uses the panel (helicopter complaints excluded). The HC1 row shows the pseudo-replicated inference for comparison only.",
 )
 
 # %% tags=["jc.table", "name=theil_table"]
-import jellycell.api as jc
 import json
+
+import jellycell.api as jc
 import pandas as pd
 
 th = json.loads(open("artifacts/theil.json").read())
-ob = json.loads(open("artifacts/oaxaca_blinder.json").read())
-
+am = json.loads(open("artifacts/agency_mix.json").read())
+c, b = th["cell_level"], th["board_level"]
+a = am["bronx_minus_manhattan"]
 rows = [
-    ("Theil T overall", f"{th['theil_T_overall']:.4f}"),
-    ("Theil T between borough", f"{th['theil_T_between_borough']:.4f}"),
-    ("Theil T within borough", f"{th['theil_T_within_borough']:.4f}"),
-    ("Between-share (%)", f"{th['between_share_pct']:.2f}"),
-    ("Within-share (%)", f"{th['within_share_pct']:.2f}"),
-    ("Manhattan mean (hrs)", f"{ob['mean_hi_hours']:.2f}"),
-    ("Bronx mean (hrs)", f"{ob['mean_lo_hours']:.2f}"),
-    ("Bronx minus Manhattan gap (hrs)", f"{ob['gap_hours']:.2f}"),
-    ("OB explained (hrs)", f"{ob['explained_hours']:.2f}"),
-    ("OB unexplained (hrs)", f"{ob['unexplained_hours']:.2f}"),
+    ("Theil T, board × month cells", f"{c['theil_T_overall']:.4f}"),
+    ("  between boroughs (%)", f"{c['between_borough_pct']:.1f}"),
+    ("  between boards within borough (%)", f"{c['between_board_within_borough_pct']:.1f}"),
+    ("  within board, across months (%)", f"{c['within_board_across_months_pct']:.1f}"),
+    (f"Theil T, {b['n_boards']} pooled board means", f"{b['theil_T_overall']:.4f}"),
+    ("  between boroughs (%)", f"{b['between_borough_pct']:.1f}"),
+    ("  within borough (%)", f"{b['within_borough_pct']:.1f}"),
+    ("Bronx - Manhattan mean gap (hrs)", f"{a['agency']['mean_hours']['gap']:+.2f}"),
+    ("  composition share, agency (%)", f"{a['agency']['mean_hours']['composition_share_pct']:.1f}"),
+    ("  composition share, type × descriptor (%)", f"{a['complaint_type_x_descriptor']['mean_hours']['composition_share_pct']:.1f}"),
 ]
 tbl = pd.DataFrame(rows, columns=["statistic", "value"])
 jc.table(
     tbl,
     name="theil_table",
-    caption="Table 4. Theil T decomposition and Oaxaca-Blinder gap between highest- and lowest-income boroughs.",
-    notes="Theil T is unitless; Oaxaca-Blinder values are in hours of mean resolution time. A positive gap means Bronx > Manhattan.",
+    caption="Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.",
+    notes="Theil T is unitless. Composition share = part of the gap explained by different category mixes (Kitagawa symmetric form).",
 )
 
 # %% tags=["jc.figure", "name=fig3_borough_trajectories"]
@@ -343,19 +410,13 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 panel_df = pd.read_parquet("artifacts/panel_eq.parquet")
-traj = (
-    panel_df.groupby(["borough", "year_month_date"])
-    .apply(
-        lambda g: pd.Series(
-            {
-                "mean_resolution_hours": (g["mean_resolution_hours"] * g["n_complaints"]).sum() / g["n_complaints"].sum(),
-            }
-        ),
-        include_groups=False,
-    )
-    .reset_index()
-)
-fig, ax = plt.subplots(figsize=(10, 4.5))
+panel_df["_w"] = panel_df["mean_resolution_hours"] * panel_df["n_complaints"]
+panel_df["_s"] = panel_df["pct_same_day"] * panel_df["n_complaints"]
+traj = panel_df.groupby(["borough", "year_month_date"], as_index=False)[["_w", "_s", "n_complaints"]].sum()
+traj["mean_resolution_hours"] = traj["_w"] / traj["n_complaints"]
+traj["pct_same_day"] = 100 * traj["_s"] / traj["n_complaints"]
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
 colors = {
     "BRONX": "#d62728",
     "BROOKLYN": "#2ca02c",
@@ -363,14 +424,17 @@ colors = {
     "QUEENS": "#ff7f0e",
     "STATEN ISLAND": "#9467bd",
 }
-for b, g in traj.groupby("borough"):
-    ax.plot(g["year_month_date"], g["mean_resolution_hours"], label=b, color=colors.get(b, "gray"), linewidth=1.3)
-ax.axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2020-06-01"), alpha=0.15, color="red")
-ax.set_ylabel("Mean resolution (hrs)")
-ax.set_xlabel("Month")
-ax.set_title("Mean noise-complaint resolution hours by NYC borough, 2020–2026")
-ax.legend(loc="upper right", ncols=3, fontsize=9)
-ax.grid(alpha=0.3)
+for bname, g in traj.groupby("borough"):
+    ax1.plot(g["year_month_date"], g["pct_same_day"], label=bname, color=colors.get(bname, "gray"), linewidth=1.3)
+    ax2.plot(g["year_month_date"], g["mean_resolution_hours"], label=bname, color=colors.get(bname, "gray"), linewidth=1.3)
+ax1.set_ylabel("Closed within 24 h (%)")
+ax1.set_title("Noise-complaint resolution by NYC borough, 2020–2026")
+ax1.legend(loc="lower left", ncols=3, fontsize=9)
+ax2.set_ylabel("Mean resolution (hrs)")
+ax2.set_xlabel("Month")
+for ax in (ax1, ax2):
+    ax.axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2020-06-01"), alpha=0.15, color="red")
+    ax.grid(alpha=0.3)
 fig.tight_layout()
 fig.savefig("artifacts/figures/figure-3-borough-trajectories.png", dpi=140)
 plt.close(fig)

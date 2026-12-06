@@ -1,0 +1,53 @@
+{
+  "borough_level_N5": {
+    "excl_helicopter": {
+      "mean_hours": {
+        "spearman_rho": 0.3,
+        "p_exact": 0.683
+      },
+      "median_hours": {
+        "spearman_rho": 0.5,
+        "p_exact": 0.45
+      },
+      "pct_within_24h": {
+        "spearman_rho": 0.2,
+        "p_exact": 0.783
+      }
+    },
+    "all": {
+      "mean_hours": {
+        "spearman_rho": -0.6,
+        "p_exact": 0.35
+      },
+      "median_hours": {
+        "spearman_rho": 0.5,
+        "p_exact": 0.45
+      },
+      "pct_within_24h": {
+        "spearman_rho": 0.7,
+        "p_exact": 0.233
+      }
+    }
+  },
+  "cell_ols_poverty": {
+    "beta_hours_per_sd": -1.283,
+    "n_cells": 5407,
+    "hc1": {
+      "se": 0.208,
+      "t": -6.17,
+      "df": 5405,
+      "p": 6.944143321643658e-10
+    },
+    "cluster_borough": {
+      "se": 1.268,
+      "t": -1.01,
+      "df": 4,
+      "p": 0.369,
+      "ci_low": -4.8,
+      "ci_high": 2.24,
+      "n_clusters": 5
+    },
+    "r2": 0.01
+  },
+  "note": "Borough covariates take five distinct values, so the effective sample for any demographic association is five boroughs. Multi-covariate models (poverty + race + age) would fit four parameters to five points and are not reported."
+}

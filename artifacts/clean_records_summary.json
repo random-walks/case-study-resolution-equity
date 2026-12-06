@@ -1,8 +1,14 @@
 {
-  "n_records": 161862,
-  "n_dropped": 2653,
-  "resolution_hours_median": 0.86,
-  "resolution_hours_mean": 39.06,
-  "resolution_hours_p90": 20.43,
-  "resolution_hours_p99": 1056.43
+  "n_records": 4863365,
+  "n_dropped": 82351,
+  "resolution_hours_median": 0.87,
+  "resolution_hours_mean": 44.01,
+  "resolution_hours_p75": 2.7,
+  "resolution_hours_p90": 14.76,
+  "resolution_hours_p99": 943.93,
+  "pct_within_24h": 91.89,
+  "pct_over_7d": 3.46,
+  "pct_of_total_hours_from_over_24h": 95.9,
+  "pct_dep": 6.81,
+  "pct_edc_helicopter": 1.98
 }

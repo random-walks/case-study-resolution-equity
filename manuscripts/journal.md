@@ -370,3 +370,309 @@ Disable via `[journal] enabled = false` in `jellycell.toml`.
 ## 2026-07-17T14:27:50+00:00 — `notebooks/04_spatial_analysis.py`
 
 > **Status:** ok · 0 ran · 6 cached · 0 errored · 709ms
+
+## 2026-12-06T00:29:51+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 16667ms
+
+**Artifacts:**
+- `artifacts/raw_records_summary.json` (232 B) — Loaded 4,945,716 NYC 311 noise-complaint records (full population, 2020-01 to 2026-06)
+- `artifacts/clean_records_summary.json` (328 B) — Resolved complaints with derived resolution_hours, bounded (0, 365 d]
+- `artifacts/day1_vs_full.json` (2.7 KB) — Day-1-of-month subsample vs full population: resolution-time summaries
+- `artifacts/borough_distribution.parquet` (7.7 KB) — Table 2. Resolution time by borough, complaint level (2020-01 to 2026-06, full population).
+- `artifacts/panel.parquet` (153.0 KB)
+- `artifacts/panel_summary.json` (223 B) — Community-board × month panel: 5,412 cells across 78 months
+- `artifacts/figures/figure-1-temporal.png` (137.0 KB)
+
+## 2026-12-06T00:31:19+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** error · 0 ran · 1 cached · 1 errored · 1519ms
+
+**Errors:**
+- `02_temporal_analysis:2 (stl_decomp)` — NameError: name 'city' is not defined
+
+## 2026-12-06T00:31:24+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 4664ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (153.6 KB)
+- `artifacts/panel_eq_summary.json` (130 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (889 B) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (2.0 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (4.9 KB)
+- `artifacts/equity_borough_table.parquet` (3.0 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (244.0 KB)
+
+## 2026-12-06T00:37:24+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** error · 0 ran · 1 cached · 1 errored · 1257ms
+
+**Errors:**
+- `01_load_and_explore:2 (clean_records)` — NameError: name 'records' is not defined
+
+## 2026-12-06T00:37:26+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** error · 0 ran · 1 cached · 1 errored · 1592ms
+
+**Errors:**
+- `02_temporal_analysis:2 (stl_decomp)` — NameError: name 'city' is not defined
+
+## 2026-12-06T00:37:31+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 1 ran · 6 cached · 0 errored · 4958ms
+
+**Artifacts:**
+- `artifacts/agency_mix.json` (3.0 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (4.9 KB)
+
+## 2026-12-06T00:37:55+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 14033ms
+
+**Artifacts:**
+- `artifacts/raw_records_summary.json` (232 B) — Loaded 4,945,716 NYC 311 noise-complaint records (full population, 2020-01 to 2026-06)
+- `artifacts/clean_records_summary.json` (358 B) — Resolved complaints with derived resolution_hours, bounded (0, 365 d]
+- `artifacts/day1_vs_full.json` (2.7 KB) — Day-1-of-month subsample vs full population: resolution-time summaries
+- `artifacts/borough_distribution.parquet` (8.4 KB) — Table 2. Resolution time by borough, complaint level (2020-01 to 2026-06, full population).
+- `artifacts/panel.parquet` (153.0 KB)
+- `artifacts/panel_summary.json` (223 B) — Community-board × month panel: 5,412 cells across 78 months
+- `artifacts/figures/figure-1-temporal.png` (137.0 KB)
+
+## 2026-12-06T00:38:06+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 5 ran · 0 cached · 0 errored · 10418ms
+
+**Artifacts:**
+- `artifacts/city_monthly.parquet` (6.9 KB)
+- `artifacts/city_monthly_summary.json` (157 B) — City-wide monthly series of mean resolution hours (volume-weighted) and complaint counts
+- `artifacts/stl_decomp.parquet` (6.9 KB)
+- `artifacts/stl_summary.json` (261 B) — STL(period=12, robust) of city-wide monthly mean resolution hours
+- `artifacts/changepoints.json` (346 B) — PELT change-points on resolution-hours and complaint-volume series
+- `artifacts/stl_components_table.parquet` (2.4 KB) — Table 2. STL decomposition + PELT change-points, city-wide 2020–2026.
+- `artifacts/figures/figure-2-stl.png` (136.4 KB)
+
+## 2026-12-06T00:38:14+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 8277ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (153.6 KB)
+- `artifacts/panel_eq_summary.json` (130 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (889 B) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (3.6 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.0 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (244.0 KB)
+
+## 2026-12-06T00:39:01+00:00 — `notebooks/01_load_and_explore.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 13235ms
+
+**Artifacts:**
+- `artifacts/raw_records_summary.json` (232 B) — Loaded 4,945,716 NYC 311 noise-complaint records (full population, 2020-01 to 2026-06)
+- `artifacts/clean_records_summary.json` (358 B) — Resolved complaints with derived resolution_hours, bounded (0, 365 d]
+- `artifacts/day1_vs_full.json` (2.7 KB) — Day-1-of-month subsample vs full population: resolution-time summaries
+- `artifacts/borough_distribution.parquet` (9.2 KB) — Table 2. Resolution time by borough, complaint level (2020-01 to 2026-06, full population), with and without helicopter complaints.
+- `artifacts/panel.parquet` (151.7 KB)
+- `artifacts/panel_summary.json` (223 B) — Community-board × month panel: 5,407 cells across 78 months
+- `artifacts/figures/figure-1-temporal.png` (125.4 KB)
+
+## 2026-12-06T00:39:05+00:00 — `notebooks/02_temporal_analysis.py`
+
+> **Status:** ok · 5 ran · 0 cached · 0 errored · 3453ms
+
+**Artifacts:**
+- `artifacts/city_monthly.parquet` (7.0 KB)
+- `artifacts/city_monthly_summary.json` (157 B) — City-wide monthly series of mean resolution hours (volume-weighted) and complaint counts
+- `artifacts/stl_decomp.parquet` (6.9 KB)
+- `artifacts/stl_summary.json` (259 B) — STL(period=12, robust) of city-wide monthly mean resolution hours
+- `artifacts/changepoints.json` (346 B) — PELT change-points on resolution-hours and complaint-volume series
+- `artifacts/stl_components_table.parquet` (2.4 KB) — Table 2. STL decomposition + PELT change-points, city-wide 2020–2026.
+- `artifacts/figures/figure-2-stl.png` (105.3 KB)
+
+## 2026-12-06T00:39:13+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 8358ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (152.4 KB)
+- `artifacts/panel_eq_summary.json` (129 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (1.2 KB) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (3.6 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.1 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (179.2 KB)
+
+## 2026-12-06T00:39:35+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 2381ms
+
+**Artifacts:**
+- `artifacts/pooled_cb.parquet` (5.5 KB)
+- `artifacts/pooled_summary.json` (95 B) — Community-board pooled resolution hours (weighted over months)
+- `artifacts/centroids_summary.json` (289 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.1 KB)
+- `artifacts/morans_i_sweep.json` (530 B) — Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)
+- `artifacts/lisa.parquet` (9.8 KB)
+- `artifacts/lisa_summary.json` (288 B) — Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns
+- `artifacts/spatial_sweep_table.parquet` (5.1 KB) — Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.
+- `artifacts/figures/figure-4-lisa.png` (64.1 KB)
+
+## 2026-12-06T00:40:11+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 5660ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (152.4 KB)
+- `artifacts/panel_eq_summary.json` (129 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (1.2 KB) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (3.6 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.1 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (179.2 KB)
+
+## 2026-12-06T00:40:13+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 1396ms
+
+**Artifacts:**
+- `artifacts/pooled_cb.parquet` (5.4 KB)
+- `artifacts/pooled_summary.json` (95 B) — Community-board pooled resolution hours (weighted over months)
+- `artifacts/centroids_summary.json` (289 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.0 KB)
+- `artifacts/morans_i_sweep.json` (528 B) — Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)
+- `artifacts/lisa.parquet` (9.6 KB)
+- `artifacts/lisa_summary.json` (271 B) — Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns
+- `artifacts/spatial_sweep_table.parquet` (5.1 KB) — Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.
+- `artifacts/figures/figure-4-lisa.png` (64.6 KB)
+
+## 2026-12-06T00:41:04+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 3 ran · 0 cached · 0 errored · 1026ms
+
+**Artifacts:**
+- `artifacts/headline_findings.json` (10.4 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
+- `artifacts/headline_table.parquet` (2.4 KB) — Headline indicators — resolution-equity showcase
+
+## 2026-12-06T00:41:20+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 5774ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (152.4 KB)
+- `artifacts/panel_eq_summary.json` (129 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (1.2 KB) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (4.2 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.1 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (179.2 KB)
+
+## 2026-12-06T00:41:22+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 1403ms
+
+**Artifacts:**
+- `artifacts/pooled_cb.parquet` (5.4 KB)
+- `artifacts/pooled_summary.json` (95 B) — Community-board pooled resolution hours (weighted over months)
+- `artifacts/centroids_summary.json` (289 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.0 KB)
+- `artifacts/morans_i_sweep.json` (528 B) — Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)
+- `artifacts/lisa.parquet` (9.6 KB)
+- `artifacts/lisa_summary.json` (271 B) — Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns
+- `artifacts/spatial_sweep_table.parquet` (5.1 KB) — Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.
+- `artifacts/figures/figure-4-lisa.png` (64.6 KB)
+
+## 2026-12-06T00:41:23+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 3 ran · 0 cached · 0 errored · 1032ms
+
+**Artifacts:**
+- `artifacts/headline_findings.json` (10.9 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
+- `artifacts/headline_table.parquet` (2.4 KB) — Headline indicators — resolution-equity showcase
+
+## 2026-12-06T00:41:47+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 7657ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (152.4 KB)
+- `artifacts/panel_eq_summary.json` (129 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (1.2 KB) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (4.5 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.1 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (179.2 KB)
+
+## 2026-12-06T00:41:49+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 1473ms
+
+**Artifacts:**
+- `artifacts/pooled_cb.parquet` (5.4 KB)
+- `artifacts/pooled_summary.json` (95 B) — Community-board pooled resolution hours (weighted over months)
+- `artifacts/centroids_summary.json` (289 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.0 KB)
+- `artifacts/morans_i_sweep.json` (528 B) — Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)
+- `artifacts/lisa.parquet` (9.6 KB)
+- `artifacts/lisa_summary.json` (271 B) — Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns
+- `artifacts/spatial_sweep_table.parquet` (5.1 KB) — Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.
+- `artifacts/figures/figure-4-lisa.png` (64.6 KB)
+
+## 2026-12-06T00:41:50+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 3 ran · 0 cached · 0 errored · 1040ms
+
+**Artifacts:**
+- `artifacts/headline_findings.json` (10.9 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
+- `artifacts/headline_table.parquet` (2.4 KB) — Headline indicators — resolution-equity showcase
+
+## 2026-12-06T05:12:59+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 6724ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (152.4 KB)
+- `artifacts/panel_eq_summary.json` (129 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (1.2 KB) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (4.8 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.1 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (179.2 KB)
+
+## 2026-12-06T05:13:01+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 1364ms
+
+**Artifacts:**
+- `artifacts/pooled_cb.parquet` (5.4 KB)
+- `artifacts/pooled_summary.json` (95 B) — Community-board pooled resolution hours (weighted over months)
+- `artifacts/centroids_summary.json` (289 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.0 KB)
+- `artifacts/morans_i_sweep.json` (528 B) — Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)
+- `artifacts/lisa.parquet` (9.6 KB)
+- `artifacts/lisa_summary.json` (271 B) — Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns
+- `artifacts/spatial_sweep_table.parquet` (5.1 KB) — Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.
+- `artifacts/figures/figure-4-lisa.png` (64.6 KB)
+
+## 2026-12-06T05:13:02+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 3 ran · 0 cached · 0 errored · 1020ms
+
+**Artifacts:**
+- `artifacts/headline_findings.json` (10.9 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
+- `artifacts/headline_table.parquet` (2.4 KB) — Headline indicators — resolution-equity showcase

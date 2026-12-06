@@ -1,10 +1,10 @@
 {
-  "seasonal_amplitude_hours": 139.71,
-  "trend_range_hours": 50.15,
-  "residual_sd_hours": 60.91,
-  "variance_share_seasonal": 0.114,
-  "variance_share_trend": 0.038,
-  "variance_share_residual": 0.835,
-  "peak_month_of_year": 12,
-  "trough_month_of_year": 9
+  "seasonal_amplitude_hours": 14.39,
+  "trend_range_hours": 4.07,
+  "residual_sd_hours": 14.64,
+  "variance_share_seasonal": 0.038,
+  "variance_share_trend": 0.006,
+  "variance_share_residual": 0.911,
+  "peak_month_of_year": 2,
+  "trough_month_of_year": 7
 }
