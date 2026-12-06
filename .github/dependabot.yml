@@ -21,6 +21,10 @@ updates:
       - dependency-name: "scipy"
       - dependency-name: "statsmodels"
       - dependency-name: "pyarrow"
+      # These three feed the spatial (Moran's I) and time-series results.
+      - dependency-name: "geopandas"
+      - dependency-name: "shapely"
+      - dependency-name: "sktime"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
