@@ -638,3 +638,41 @@ Disable via `[journal] enabled = false` in `jellycell.toml`.
 **Artifacts:**
 - `artifacts/headline_findings.json` (10.9 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
 - `artifacts/headline_table.parquet` (2.4 KB) — Headline indicators — resolution-equity showcase
+
+## 2026-12-06T05:12:59+00:00 — `notebooks/03_equity_and_inequality.py`
+
+> **Status:** ok · 7 ran · 0 cached · 0 errored · 6724ms
+
+**Artifacts:**
+- `artifacts/panel_eq.parquet` (152.4 KB)
+- `artifacts/panel_eq_summary.json` (129 B) — Panel used for equity analysis; borough covariates take only five distinct values
+- `artifacts/equity_borough.json` (1.2 KB) — Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison
+- `artifacts/theil.json` (616 B) — Nested Theil T decomposition of mean resolution hours (cell level and board level)
+- `artifacts/agency_mix.json` (4.8 KB) — Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap
+- `artifacts/borough_agency.parquet` (5.1 KB)
+- `artifacts/equity_borough_table.parquet` (3.1 KB) — Table 4. Borough poverty and resolution time: five boroughs, not thousands of cells.
+- `artifacts/theil_table.parquet` (2.5 KB) — Table 5. Theil decomposition and agency-mix decomposition of the Bronx-Manhattan gap.
+- `artifacts/figures/figure-3-borough-trajectories.png` (179.2 KB)
+
+## 2026-12-06T05:13:01+00:00 — `notebooks/04_spatial_analysis.py`
+
+> **Status:** ok · 6 ran · 0 cached · 0 errored · 1364ms
+
+**Artifacts:**
+- `artifacts/pooled_cb.parquet` (5.4 KB)
+- `artifacts/pooled_summary.json` (95 B) — Community-board pooled resolution hours (weighted over months)
+- `artifacts/centroids_summary.json` (289 B) — Real CB representative-point centroids via nyc-geo-toolkit 0.4.0
+- `artifacts/pooled_cb_geo.parquet` (7.0 KB)
+- `artifacts/morans_i_sweep.json` (528 B) — Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)
+- `artifacts/lisa.parquet` (9.6 KB)
+- `artifacts/lisa_summary.json` (271 B) — Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns
+- `artifacts/spatial_sweep_table.parquet` (5.1 KB) — Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.
+- `artifacts/figures/figure-4-lisa.png` (64.6 KB)
+
+## 2026-12-06T05:13:02+00:00 — `notebooks/05_findings.py`
+
+> **Status:** ok · 3 ran · 0 cached · 0 errored · 1020ms
+
+**Artifacts:**
+- `artifacts/headline_findings.json` (10.9 KB) — Headline numbers for manuscripts/FINDINGS.md + MANUSCRIPT.md
+- `artifacts/headline_table.parquet` (2.4 KB) — Headline indicators — resolution-equity showcase

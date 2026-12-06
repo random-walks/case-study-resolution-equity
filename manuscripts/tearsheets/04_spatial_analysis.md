@@ -1,6 +1,6 @@
 # 04 — Spatial analysis
 
-> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-12-06T00:41:49+00:00`
+> **Tearsheet** for [`notebooks/04_spatial_analysis.py`](../../notebooks/04_spatial_analysis.py) · [HTML report](../../site/04_spatial_analysis.html) · last run `2026-12-06T05:13:01+00:00`
 
 Community-board resolution-time averages are aggregates of
 geotagged points. Two questions:

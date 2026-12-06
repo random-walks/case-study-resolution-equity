@@ -315,6 +315,18 @@ bronx_nypd_gt24_by_year = (
     (_cd["resolution_hours"] > 24).groupby(_cd["created_date"].dt.year).mean().mul(100).round(1)
 )
 bronx_nypd_gt24_by_year = {str(k): v for k, v in bronx_nypd_gt24_by_year.items()}
+# How concentrated is the Bronx NYPD tail, by board and by month?
+_bx = pd.read_parquet(
+    "data/cache/clean_records.parquet", columns=["agency", "borough", "community_board", "created_date", "resolution_hours"]
+).query("agency == 'NYPD' and borough == 'BRONX'")
+_bx = _bx.loc[_bx["resolution_hours"] > 24]
+_by_month = _bx.groupby(_bx["created_date"].dt.to_period("M")).size().sort_values(ascending=False)
+bronx_tail = {
+    "n_over_24h": int(len(_bx)),
+    "share_in_cb12_pct": round(100 * float((_bx["community_board"] == "BRONX 12").mean()), 1),
+    "top5_months": [str(m) for m in _by_month.index[:5]],
+    "share_in_top5_months_pct": round(100 * float(_by_month.iloc[:5].sum() / _by_month.sum()), 1),
+}
 heli_hours_share = (
     rec.loc[rec["agency"] == "EDC"].groupby("borough")["resolution_hours"].sum()
     / rec.groupby("borough")["resolution_hours"].sum()
@@ -328,6 +340,7 @@ jc.save(
         "helicopter_share_of_total_hours_pct": heli_hours_share,
         "nypd_pct_over_24h_top_boards": nypd_gt24_top_boards,
         "bronx_nypd_pct_over_24h_by_year": bronx_nypd_gt24_by_year,
+        "bronx_nypd_tail_concentration": bronx_tail,
         "note": (
             "Kitagawa decomposition, Bronx minus Manhattan. 'composition' is the part of the gap "
             "due to different mixes of agency (or complaint type x descriptor); 'rate' is the part due to "

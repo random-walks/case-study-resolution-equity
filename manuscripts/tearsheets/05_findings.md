@@ -1,6 +1,6 @@
 # 05 — Findings synthesis
 
-> **Tearsheet** for [`notebooks/05_findings.py`](../../notebooks/05_findings.py) · [HTML report](../../site/05_findings.html) · last run `2026-12-06T00:41:50+00:00`
+> **Tearsheet** for [`notebooks/05_findings.py`](../../notebooks/05_findings.py) · [HTML report](../../site/05_findings.html) · last run `2026-12-06T05:13:02+00:00`
 
 Gathers the headline numbers from 01-04 and writes the committed
 `manuscripts/FINDINGS.md` with stable template overrides so

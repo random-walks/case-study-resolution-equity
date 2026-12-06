@@ -206,5 +206,17 @@
     "2025": 2.2,
     "2026": 0.2
   },
+  "bronx_nypd_tail_concentration": {
+    "n_over_24h": 59561,
+    "share_in_cb12_pct": 92.7,
+    "top5_months": [
+      "2022-05",
+      "2022-02",
+      "2021-07",
+      "2021-08",
+      "2025-01"
+    ],
+    "share_in_top5_months_pct": 57.3
+  },
   "note": "Kitagawa decomposition, Bronx minus Manhattan. 'composition' is the part of the gap due to different mixes of agency (or complaint type x descriptor); 'rate' is the part due to different resolution times within the same category. Descriptive, not causal."
 }

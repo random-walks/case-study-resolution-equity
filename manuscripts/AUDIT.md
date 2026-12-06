@@ -17,7 +17,7 @@ Readers who want the paper should go to `MANUSCRIPT.md`.
   EDC closes after weeks and which are concentrated in Manhattan and
   Queens. Without them, borough means are 8.0-13.0 hours.
 - Among NYPD-handled complaints, the Bronx has the longest tail,
-  concentrated in community board 12 and in 2020-2022.
+  almost all in community board 12 and largely in five months.
 - Pooled board-level mean resolution time is spatially clustered
   (Moran's *I* ≈ 0.5 under k-NN weights).
 
@@ -129,8 +129,8 @@ duplicate points that shared a centroid with their parent board.
    or tract level so the equity question can be asked with more than
    five data points.
 2. **Bronx CB 12.** Find out why NYPD noise complaints there stayed open
-   longer in 2020-2022 (precinct closing practice, a backlog, a data
-   artefact).
+   longer in five months in 2021, 2022 and 2025 (precinct closing
+   practice, a backlog, a data artefact).
 3. **Board-level DEP share.** Test whether the Manhattan high-high
    cluster is explained by DEP composition.
 4. **Closure semantics.** Use `resolution_description` to separate

@@ -1,6 +1,6 @@
 # 03 — Equity and inequality decomposition
 
-> **Tearsheet** for [`notebooks/03_equity_and_inequality.py`](../../notebooks/03_equity_and_inequality.py) · [HTML report](../../site/03_equity_and_inequality.html) · last run `2026-12-06T00:41:47+00:00`
+> **Tearsheet** for [`notebooks/03_equity_and_inequality.py`](../../notebooks/03_equity_and_inequality.py) · [HTML report](../../site/03_equity_and_inequality.html) · last run `2026-12-06T05:12:59+00:00`
 
 Question: does noise-complaint resolution time differ across NYC
 boroughs, does the gap line up with borough demographics, and what
@@ -232,6 +232,10 @@ Every estimate is descriptive. Nothing here is causally identified.
 | `bronx_nypd_pct_over_24h_by_year.2024` | `2.2` |
 | `bronx_nypd_pct_over_24h_by_year.2025` | `2.2` |
 | `bronx_nypd_pct_over_24h_by_year.2026` | `0.2` |
+| `bronx_nypd_tail_concentration.n_over_24h` | `59561` |
+| `bronx_nypd_tail_concentration.share_in_cb12_pct` | `92.7` |
+| `bronx_nypd_tail_concentration.top5_months` | `['2022-05', '2022-02', '2021-07', '2021-08', '2025-01']` |
+| `bronx_nypd_tail_concentration.share_in_top5_months_pct` | `57.3` |
 | `note` | Kitagawa decomposition, Bronx minus Manhattan. 'composition' is the part of t… |
 
 

@@ -43,8 +43,8 @@ but that gap is almost entirely helicopter complaints, which EDC closes
 after weeks and which Manhattan and Queens file in volume. Without them,
 borough means are 8.0-13.0 hours. Among NYPD-handled complaints (91% of
 the total) the Bronx has the longest tail (4.3% open more than a day vs
-at most 0.3% elsewhere), concentrated in community board 12 and in
-2020-2022. With only five boroughs of demographic data, no association
+at most 0.3% elsewhere), almost all in community board 12 and largely in
+five months. With only five boroughs of demographic data, no association
 between borough poverty and resolution time can be detected. Pooled
 board means are spatially clustered (Moran's *I* = 0.51, k = 6).
 
