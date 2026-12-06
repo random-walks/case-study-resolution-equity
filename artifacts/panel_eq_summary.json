@@ -1,6 +1,6 @@
 {
-  "n_cells": 4559,
-  "outcome_mean_hours": 35.32,
-  "outcome_sd_hours": 185.77,
-  "outcome_median_hours": 5.76
+  "n_cells": 5407,
+  "cell_mean_of_means_hours": 10.49,
+  "cell_median_of_means_hours": 7.6,
+  "n_distinct_poverty_values": 5
 }

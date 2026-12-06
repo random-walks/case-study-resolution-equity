@@ -1,0 +1,210 @@
+{
+  "bronx_minus_manhattan": {
+    "agency": {
+      "mean_hours": {
+        "gap": -69.004,
+        "composition": -78.123,
+        "rate": 9.118,
+        "composition_share_pct": 113.2,
+        "n_categories": 3
+      },
+      "pct_within_24h": {
+        "gap": 6.4,
+        "composition": 10.3,
+        "rate": -3.9,
+        "composition_share_pct": 160.7,
+        "n_categories": 3
+      }
+    },
+    "complaint_type_x_descriptor": {
+      "mean_hours": {
+        "gap": -69.004,
+        "composition": -79.195,
+        "rate": 10.191,
+        "composition_share_pct": 114.8,
+        "n_categories": 45
+      },
+      "pct_within_24h": {
+        "gap": 6.4,
+        "composition": 9.5,
+        "rate": -3.1,
+        "composition_share_pct": 148.3,
+        "n_categories": 45
+      }
+    }
+  },
+  "by_agency_by_borough": {
+    "NYPD": {
+      "BRONX": {
+        "n": 1396372,
+        "mean": 10.45,
+        "median": 1.22,
+        "p90": 10.16,
+        "pct_within_24h": 95.73
+      },
+      "BROOKLYN": {
+        "n": 1088023,
+        "mean": 1.7,
+        "median": 0.67,
+        "p90": 2.93,
+        "pct_within_24h": 99.87
+      },
+      "MANHATTAN": {
+        "n": 1028340,
+        "mean": 1.11,
+        "median": 0.55,
+        "p90": 2.39,
+        "pct_within_24h": 99.95
+      },
+      "QUEENS": {
+        "n": 829999,
+        "mean": 2.51,
+        "median": 0.81,
+        "p90": 4.01,
+        "pct_within_24h": 99.68
+      },
+      "STATEN ISLAND": {
+        "n": 92863,
+        "mean": 1.11,
+        "median": 0.63,
+        "p90": 2.31,
+        "pct_within_24h": 99.93
+      }
+    },
+    "DEP": {
+      "BRONX": {
+        "n": 29881,
+        "mean": 94.26,
+        "median": 62.27,
+        "p90": 176.23,
+        "pct_within_24h": 26.68
+      },
+      "BROOKLYN": {
+        "n": 97592,
+        "mean": 111.0,
+        "median": 67.1,
+        "p90": 236.75,
+        "pct_within_24h": 24.93
+      },
+      "MANHATTAN": {
+        "n": 126957,
+        "mean": 109.2,
+        "median": 63.78,
+        "p90": 219.62,
+        "pct_within_24h": 26.77
+      },
+      "QUEENS": {
+        "n": 65659,
+        "mean": 78.0,
+        "median": 40.73,
+        "p90": 171.07,
+        "pct_within_24h": 37.14
+      },
+      "STATEN ISLAND": {
+        "n": 11147,
+        "mean": 103.52,
+        "median": 58.9,
+        "p90": 211.72,
+        "pct_within_24h": 26.52
+      }
+    },
+    "EDC": {
+      "BRONX": {
+        "n": 736,
+        "mean": 1554.0,
+        "median": 982.67,
+        "p90": 3748.17,
+        "pct_within_24h": 3.26
+      },
+      "BROOKLYN": {
+        "n": 13572,
+        "mean": 1850.07,
+        "median": 824.8,
+        "p90": 7083.27,
+        "pct_within_24h": 3.84
+      },
+      "MANHATTAN": {
+        "n": 56649,
+        "mean": 1489.6,
+        "median": 840.39,
+        "p90": 3718.72,
+        "pct_within_24h": 4.65
+      },
+      "QUEENS": {
+        "n": 24762,
+        "mean": 1914.25,
+        "median": 1028.76,
+        "p90": 4509.39,
+        "pct_within_24h": 3.14
+      },
+      "STATEN ISLAND": {
+        "n": 813,
+        "mean": 3002.18,
+        "median": 2529.7,
+        "p90": 8067.24,
+        "pct_within_24h": 2.09
+      }
+    }
+  },
+  "excluding_helicopter_by_borough": {
+    "BRONX": {
+      "n": 1426253,
+      "mean": 12.21,
+      "median": 1.27,
+      "p90": 12.04,
+      "pct_within_24h": 94.29
+    },
+    "BROOKLYN": {
+      "n": 1185615,
+      "mean": 10.7,
+      "median": 0.75,
+      "p90": 6.42,
+      "pct_within_24h": 93.7
+    },
+    "MANHATTAN": {
+      "n": 1155297,
+      "mean": 12.98,
+      "median": 0.63,
+      "p90": 15.3,
+      "pct_within_24h": 91.91
+    },
+    "QUEENS": {
+      "n": 895658,
+      "mean": 8.04,
+      "median": 0.91,
+      "p90": 6.74,
+      "pct_within_24h": 95.09
+    },
+    "STATEN ISLAND": {
+      "n": 104010,
+      "mean": 12.09,
+      "median": 0.72,
+      "p90": 8.32,
+      "pct_within_24h": 92.07
+    }
+  },
+  "helicopter_share_of_total_hours_pct": {
+    "BRONX": 6.2,
+    "BROOKLYN": 66.4,
+    "MANHATTAN": 84.9,
+    "QUEENS": 86.8,
+    "STATEN ISLAND": 66.0
+  },
+  "nypd_pct_over_24h_top_boards": {
+    "BRONX 12": 12.0,
+    "BROOKLYN 15": 1.4,
+    "QUEENS 10": 1.4,
+    "Unspecified QUEENS": 1.3,
+    "Unspecified BRONX": 1.2
+  },
+  "bronx_nypd_pct_over_24h_by_year": {
+    "2020": 4.4,
+    "2021": 7.1,
+    "2022": 9.2,
+    "2023": 0.8,
+    "2024": 2.2,
+    "2025": 2.2,
+    "2026": 0.2
+  },
+  "note": "Kitagawa decomposition, Bronx minus Manhattan. 'composition' is the part of the gap due to different mixes of agency (or complaint type x descriptor); 'rate' is the part due to different resolution times within the same category. Descriptive, not causal."
+}

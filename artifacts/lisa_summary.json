@@ -1,9 +1,19 @@
 {
-  "band_km": 2.0,
+  "k": 6,
   "n_cb": 59,
+  "n_significant_uncorrected": 13,
+  "n_significant_bh_fdr_05": 6,
   "label_counts": {
-    "ns": 59
+    "ns": 46,
+    "HH": 9,
+    "LL": 3,
+    "HL": 1
   },
-  "HH_boroughs": {},
-  "LL_boroughs": {}
+  "HH_boroughs": {
+    "MANHATTAN": 7,
+    "BROOKLYN": 2
+  },
+  "LL_boroughs": {
+    "BRONX": 3
+  }
 }

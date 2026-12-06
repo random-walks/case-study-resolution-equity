@@ -1,0 +1,113 @@
+{
+  "overall": {
+    "full": {
+      "n": 4863365,
+      "median_hours": 0.871,
+      "mean_hours": 44.01,
+      "p90_hours": 14.76,
+      "pct_within_24h": 91.89
+    },
+    "day1": {
+      "n": 161862,
+      "median_hours": 0.861,
+      "mean_hours": 39.06,
+      "p90_hours": 20.43,
+      "pct_within_24h": 90.88
+    },
+    "jan1_only": {
+      "n": 17981,
+      "median_hours": 1.144,
+      "mean_hours": 22.75,
+      "p90_hours": 33.11,
+      "pct_within_24h": 81.54
+    }
+  },
+  "by_borough": {
+    "BRONX": {
+      "full": {
+        "n": 1426989,
+        "median_hours": 1.275,
+        "mean_hours": 13.0,
+        "p90_hours": 12.11,
+        "pct_within_24h": 94.24
+      },
+      "day1": {
+        "n": 45559,
+        "median_hours": 1.278,
+        "mean_hours": 9.19,
+        "p90_hours": 24.47,
+        "pct_within_24h": 89.72
+      }
+    },
+    "BROOKLYN": {
+      "full": {
+        "n": 1199187,
+        "median_hours": 0.765,
+        "mean_hours": 31.51,
+        "p90_hours": 8.03,
+        "pct_within_24h": 92.68
+      },
+      "day1": {
+        "n": 41090,
+        "median_hours": 0.748,
+        "mean_hours": 27.57,
+        "p90_hours": 7.42,
+        "pct_within_24h": 93.19
+      }
+    },
+    "MANHATTAN": {
+      "full": {
+        "n": 1211946,
+        "median_hours": 0.675,
+        "mean_hours": 82.0,
+        "p90_hours": 52.62,
+        "pct_within_24h": 87.83
+      },
+      "day1": {
+        "n": 40438,
+        "median_hours": 0.689,
+        "mean_hours": 79.17,
+        "p90_hours": 49.97,
+        "pct_within_24h": 88.08
+      }
+    },
+    "QUEENS": {
+      "full": {
+        "n": 920420,
+        "median_hours": 0.947,
+        "mean_hours": 59.33,
+        "p90_hours": 10.46,
+        "pct_within_24h": 92.62
+      },
+      "day1": {
+        "n": 31154,
+        "median_hours": 0.954,
+        "mean_hours": 47.76,
+        "p90_hours": 9.44,
+        "pct_within_24h": 92.97
+      }
+    },
+    "STATEN ISLAND": {
+      "full": {
+        "n": 104823,
+        "median_hours": 0.728,
+        "mean_hours": 35.28,
+        "p90_hours": 12.2,
+        "pct_within_24h": 91.37
+      },
+      "day1": {
+        "n": 3621,
+        "median_hours": 0.662,
+        "mean_hours": 22.58,
+        "p90_hours": 5.97,
+        "pct_within_24h": 92.54
+      }
+    }
+  },
+  "monthly_mean_correlation_full_vs_day1": 0.648,
+  "peak_month_full": 3,
+  "peak_month_day1": 12,
+  "december_mean_full": 54.2,
+  "december_mean_day1": 100.5,
+  "note": "Day-1 complaints match the full population closely on borough medians, but the monthly mean series correlates only moderately with the full-month series and the day-1 sample puts the seasonal peak in December, which the full population does not show. The analysis therefore uses the full population."
+}

@@ -1,264 +1,157 @@
 # AUDIT — resolution-equity
 
-Honest self-critique of the resolution-equity case study. Originally
-written for the 2026-04-20 rebuild; revised 2026-07 for a full cold-run
-rebuild on corrected, hour-grain data (see §10 for the dated addendum).
-Voice is pragmatic, not paper-cadence. Readers interested in the
-publication-style write-up should go to `MANUSCRIPT.md`.
+Self-critique of the resolution-equity case study: what it claims, what
+it does not, and the implementation choices behind it. Revised
+2026-12 after an external review (see §10 for what changed and why).
+Readers who want the paper should go to `MANUSCRIPT.md`.
 
-## 1. What this showcase does and does not claim
+## 1. What this study does and does not claim
 
-**It claims**: for the first-of-each-month sub-sample of NYC 311
-noise-related complaints between 2020-01-01 and 2026-06-30, the
-measured mean resolution time at the community-board × month level is
-**not** patterned in the direction a naive equity story would predict.
-Bronx resolves faster than Manhattan; within-borough heterogeneity
-dwarfs between-borough heterogeneity (Theil T_between / T_overall =
-8.68%). Seasonal variation (~139.7 hours peak-to-trough amplitude,
-11.4% of variance share) exceeds the between-borough gap in absolute
-magnitude, though residual month-to-month variation (83.5% of variance
-share) dominates the series.
+**It claims**, for all NYC 311 noise complaints filed 2020-01-01 to
+2026-06-30:
+
+- The typical complaint closes within about an hour and a half in every
+  borough (borough medians 0.68-1.27 hours; at least 87.8% closed within
+  24 hours).
+- Borough *means* differ mainly because of helicopter complaints, which
+  EDC closes after weeks and which are concentrated in Manhattan and
+  Queens. Without them, borough means are 8.0-13.0 hours.
+- Among NYPD-handled complaints, the Bronx has the longest tail,
+  concentrated in community board 12 and in 2020-2022.
+- Pooled board-level mean resolution time is spatially clustered
+  (Moran's *I* ≈ 0.5 under k-NN weights).
 
 **It does not claim**:
 
-- Causal identification. All regressions are descriptive conditional
-  associations. Treatment here is a composite construct (borough
-  demographic exposure) that co-varies with dozens of unobservables;
-  the coefficients are correlations with fixed-effects structure, not
-  policy counterfactuals.
-- Tract-level equity. Our analysis is community-board × month. A
-  tract-level analysis (~2,300 × 78 ≈ 179,000 cells) in a planned
-  follow-up would require a tract↔community-district
-  crosswalk that `nyc311` does not ship and that we did not add
-  in this version.
-- Completeness of the 311 system. Only resolved complaints enter the
-  analysis (99.1% of the 164,515-record pull had `closed_date`
-  populated; a further 1,156 rows (0.7%) were dropped as
-  `closed_date <= created_date` or duration > 365 days, leaving
-  161,862 usable). Complaints that never resolve are excluded.
+- Any association between resolution time and borough demographics.
+  With five boroughs, none is detectable (§4).
+- Causal identification of anything.
+- That `closed_date` measures when a problem was addressed. It records
+  administrative closure, and its meaning differs by agency.
 
-## 2. Hour-grain resolution latency — RESOLVED UPSTREAM (nyc311 1.0.4)
+## 2. Hour-grain resolution latency (nyc311 1.0.4)
 
-*Status (2026-07)*: **Closed** — [`nyc311` 1.0.4](https://github.com/random-walks/nyc311/releases/tag/v1.0.4)
-fixes a `bulk_fetch` CSV-cache defect that dropped `closed_date` and
-truncated `created_date` / `closed_date` to whole calendar dates. This
-study now pins `nyc311 >= 1.0.4` and computes resolution latency at hour
-grain (`closed_date` minus `created_date`) straight from
-`nyc311.pipeline.bulk_fetch`. `notebooks/01_load_and_explore.py` fetches
-the full-corpus stream and filters to day-1-of-month rows client-side;
-there is no hand-rolled Socrata pagination.
+[`nyc311` 1.0.4](https://github.com/random-walks/nyc311/releases/tag/v1.0.4)
+fixed a `bulk_fetch` CSV-cache defect that dropped `closed_date` and
+truncated timestamps to whole days. The study pins `nyc311 >= 1.0.4`
+and computes latency at hour grain. The April 2026 version, built
+before the fix, reported resolution time in whole days; its numbers are
+superseded.
 
-Original gap (preserved for context): before 1.0.4 the on-disk CSV cache
-quantized every timestamp to midnight, so every latency this study
-computed collapsed to an integer number of days. The published April
-2026 write-up therefore reported resolution time in **days**, not hours —
-a silent data defect, not a modeling choice. The 1.0.4 patch preserves
-full second-resolution timestamps in the cache, and this cold-run rebuild
-is the first pass to measure resolution time at hour grain (median
-0.86 hrs, mean 39.06 hrs across 161,862 usable records).
+## 3. Sample: full population, not day 1 of each month
 
-## 3. Day-1-of-month sampling
+Until 2026-12 the study used only complaints filed on the first day of
+each month (161,862 usable records), described as "representative" and
+"statistically indistinguishable" from the full month. That had never
+been checked. Notebook 01's `day1_check` cell now checks it
+(`artifacts/day1_vs_full.json`):
 
-Notebook 01 calls `nyc311.pipeline.bulk_fetch` over the 2020-01 →
-2026-06 window and keeps the 164,515 records whose `created_date` fell
-on the 1st of a calendar month, filtered client-side. This keeps the
-first-run round-trip short, at the cost of a within-month sampling bias
-we have not formally corrected. Two things make the bias small in
-practice for this analysis:
+- Borough medians agree closely.
+- The monthly mean series correlates only 0.65 with the full-population
+  series.
+- The day-1 sample puts the seasonal peak in December (December mean
+  100.5 h vs 54.2 h in the full population); 1 January is also unusual
+  (81.5% closed within 24 h vs 91.9% overall).
 
-- Resolution-time distributions are agency-level — DEP and NYPD
-  SLA deadlines are the same on every day of the month — so
-  first-of-month draws are not atypical on the outcome dimension.
-- Monthly means are still computed per community-board × month cell,
-  and the minimum-5-complaints-per-cell filter excludes cells where
-  sampling noise would swamp the signal. After the filter we retain
-  4,559 of 5,382 possible cell-months (84.7%).
+Because `bulk_fetch` downloads the full population anyway, the study
+now uses all of it (4,863,365 usable complaints). The record-level
+cache (`data/cache/clean_records.parquet`) is gitignored because it is
+too large to commit; only aggregates are committed.
 
-We did *not* bootstrap a sampling-bias correction or run the full
-panel to confirm the bias is small. A follow-up run with a richer
-sample (days 1-14 of each month) is the natural next iteration.
+## 4. Borough covariates and pseudo-replication
 
-## 4. Why statsmodels OLS instead of `factor_factory.engines.panel_reg`
+The ACS covariates are borough-level, so they take five values. The
+earlier version regressed ~4,600 cell means on them with HC1 SEs and
+reported *t*(4557) = −6.48 for poverty, then a three-covariate model
+(four parameters on five points) whose sign flips it read as
+"collinearity". Both treated five data points as thousands. The study
+now reports Spearman correlations across the five boroughs with exact
+permutation *p*-values, plus the cell-level slope with SEs clustered by
+borough (*t*(4) = −1.01, *p* = .369) to show how much of the earlier
+precision was illusory. Five clusters is still too few for reliable
+cluster-robust inference; the clustered result is illustrative only.
 
-`factor_factory.engines.panel_reg.estimate` in 1.0.2 builds its
-regressor matrix from the `Panel.outcome_col` plus `regressors=`
-tuple. The engine's record-view flow attaches covariates as
-per-record attributes; the outcome is a *count* (number of records per
-cell). Our outcome is a *custom float* (mean resolution hours within a
-cell), not a raw count. Threading a custom float outcome through the
-engine requires either (a) constructing a synthetic record set where
-cell weights encode the mean — lossy — or (b) calling `pyfixest`
-directly outside the engine wrapper.
+## 5. Helicopter complaints
 
-We chose the simplest faithful path: `statsmodels.formula.api.ols`
-with HC1-robust SE for the pooled specs and cluster-on-board SE for
-the TWFE spec. The reporting discipline (SE, 95% CI, *t*, exact *p*,
-R², *n*, df) matches factor-factory's `PanelRegResult` field-for-field
-(see `artifacts/twfe_results.json`), so downstream automation is not
-blocked.
-
-**Upstream fix**: a future `factor-factory` release that accepts a
-pre-computed `outcome_col` on a `Panel` built from a pandas DataFrame
-(rather than requiring record aggregation) would remove this
-engine-fit friction.
-
-## 5. Spatial geometry — real centroids
-
-Notebook 04 places each community board at its `nyc-geo-toolkit`
-representative-point centroid — `centroids_from_boundaries(
-layer='community_district', representative=True)`, which returns
-`shapely.representative_point()` rather than the bare geometric centroid,
-guaranteed to fall inside the polygon (this matters for non-convex CBs
-along the Brooklyn / Queens shorelines, e.g. Coney Island CB 14, Far
-Rockaway CB 14). An earlier build used a hash-placed-centroid shim; that
-shim is retired and no longer appears anywhere in the pipeline.
-
-**Current Moran's *I* on pooled resolution hours** (real centroids,
-extended 2020-01 → 2026-06 window, 999 permutation reps):
-
-| band (km) | mean neighbors | Moran's *I* | z | p_perm |
-|---|---:|---:|---:|---:|
-| 1 km | 0.00 | undefined | — | — |
-| 2 km | 0.44 | +0.102 | 0.44 | .380 |
-| 5 km | 5.90 | +0.107 | 1.77 | .055 |
-
-**Neither band reaches conventional significance.** The 1 km band is
-undefined (no CB pair falls within 1 km at community-board scale); the
-2 km band is clearly non-significant (p = .380); the 5 km band is
-marginal (p = .055), just above α = .05. Both point estimates are small
-and positive but the permutation null cannot be rejected. LISA at 2 km
-labels all 59 matched boards "ns" — no HH/LL/HL/LH clusters. The honest
-current read is **no statistically significant spatial clustering**.
-
-Note: an interim note drafted against the pre-rebuild artifacts (broken,
-shorter window) expected the 5 km band to clear significance (p ≈ .03).
-That number was an artifact of the day-grain, 2020-2024 run; on the
-corrected hour-grain, extended-window data the 5 km band is only marginal
-and the conclusion is a null, not a boroughwide-clustering finding.
-
-**Unmatched CBs**: 10 of the 69 panel community boards do not match the
-59 geometries shipped by nyc-geo-toolkit (pseudo-CBs like "UNSPECIFIED
-BRONX" and airport catchment zones). Those rows drop out of the spatial
-analysis but remain in the panel regressions in notebook 03.
+`Noise - Helicopter` complaints route to EDC (checked against the
+Socrata `agency` field) and close after a median of 34-105 days,
+depending on borough. They are 2% of complaints but most of the total
+resolution hours in Manhattan, Queens, Brooklyn and Staten Island. The
+panel, the Theil and spatial analyses, and the STL series exclude them;
+Tables 2-3 of the manuscript report them. Excluding them is a judgment
+call, and it is the main driver of the borough means.
 
 ## 6. Engine / adapter inventory
 
 | Engine | Family | Status | Notes |
 |---|---|---|---|
-| `factor_factory.engines.stl` | STL | used | Ran directly on city-monthly series; not through Panel adapter |
+| `factor_factory.engines.stl` | STL | used | `statsmodels` STL called directly on the city-monthly series |
 | `factor_factory.engines.changepoint` | PELT | used | ruptures under the hood |
-| `factor_factory.engines.inequality` | Theil | *partially* | TheilEngine's canonical path wants a count-outcome Panel; we reproduced the decomposition math inline (code path verified against engine formula) |
-| `factor_factory.engines.panel_reg` | TWFE | *not used* | See §4 above |
-| `factor_factory.engines.spatial` | Moran's I / LISA | *not used* | Needs a Panel with `(latitude, longitude)` record-view; our CB-aggregated outcome is not a per-record panel. Hand-rolled distance-band version substituted. |
-| `nyc311.pipeline.bulk_fetch` | — | used | 1.0.4+ preserves full-timestamp `closed_date` in the cache; hour-grain latency; §2 resolved |
-| `nyc_geo_toolkit.centroids_from_boundaries` | geometry | used | representative-point mode; real centroids; see §5 |
-| `statsmodels.formula.api.ols` | OLS | used | HC1 + cluster-on-board SE for the four equity specs |
+| `factor_factory.engines.inequality` | Theil | *partially* | `TheilEngine`'s canonical path wants a count-outcome Panel; the same formula is reproduced inline |
+| `factor_factory.engines.panel_reg` | TWFE | *not used* | Expects a count outcome built from raw records; our outcome is a pre-aggregated float |
+| `factor_factory.engines.spatial` | Moran's I / LISA | *not used* | Needs a per-record Panel with lat/lon; hand-rolled k-NN version substituted |
+| `nyc311.pipeline.bulk_fetch` | — | used | 1.0.4+ |
+| `nyc_geo_toolkit.centroids_from_boundaries` | geometry | used | representative-point mode |
+| `statsmodels.formula.api.ols` | OLS | used | cell-level comparison slope only (§4) |
 
-Net: factor-factory earns 2 of 5 expected uses. The gap is primarily
-an API contract issue (engines assume count-outcome Panels built from
-raw records; we have pre-aggregated float outcomes). A 1.1.x
-engine-Panel adapter that accepts pre-aggregated outcomes would close
-this gap for *every* aggregate-outcome case-study this ecosystem will
-ever host.
+A `factor-factory` Panel adapter that accepts pre-aggregated outcomes
+would remove most of this friction.
 
-## 7. Reproducibility checks
+## 7. Spatial weights
 
-Checked:
+The earlier version used binary distance bands of 1, 2 and 5 km between
+board representative points. At 1 km no board had a neighbour; at 2 km
+the average was 0.44, so most boards were isolates and the "no
+clustering" result was close to mechanical. The study now uses
+row-standardized k-nearest-neighbour weights (k = 4, 6, 8; LISA at
+k = 6). A few records carry a board code from another borough (Marble
+Hill in Bronx CB 8; Rikers Island in Queens CB 1); boards are now pooled
+by code and assigned their majority borough, which removed two
+duplicate points that shared a centroid with their parent board.
 
-- `uv run jellycell run` over notebooks 01-05 re-runs them cleanly on a
-  cold cache (verified manually during the 2026-07 rebuild).
-- `uv run jellycell render` produces HTML under `site/` for all five
-  notebooks + an index.
-- `uv run jellycell lint` exits 0 with no violations.
-- The tearsheet export writes five files under
-  `manuscripts/tearsheets/` without error.
-- All `artifacts/*.json` are stdlib-only JSON (no NumPy-specific
-  serializers) and re-readable with plain `json.loads`.
+## 8. Reproducibility
 
-Not checked (deferred):
+- `uv run jellycell run --force notebooks/<nb>.py` for 01-05 in order
+  re-runs cleanly from the cached bulk CSVs (about 30 s in total). A
+  cold run first downloads about 1.5 GB of CSVs (30-60 minutes).
+- Cells pass data through the artifacts directory and the gitignored
+  record cache, not kernel state. A plain `jellycell run` with some
+  cells cached can fail with `NameError`; use `--force` after changing
+  an upstream cell.
+- `uv run jellycell export tearsheet notebooks/<nb>.py` refreshes the
+  committed tearsheets.
+- `manuscripts/FINDINGS.md` reads package versions from the installed
+  environment.
 
-- Byte-identical regeneration of `FINDINGS.md` across two clean runs.
-  The findings tearsheet uses fixed override values so it regenerates
-  deterministically, but we have not run the diff-empty check twice.
+## 9. Next steps
 
-## 8. Toolchain-shaped implementation choices
+1. **Board- or tract-level demographics.** Join ACS at community-district
+   or tract level so the equity question can be asked with more than
+   five data points.
+2. **Bronx CB 12.** Find out why NYPD noise complaints there stayed open
+   longer in 2020-2022 (precinct closing practice, a backlog, a data
+   artefact).
+3. **Board-level DEP share.** Test whether the Manhattan high-high
+   cluster is explained by DEP composition.
+4. **Closure semantics.** Use `resolution_description` to separate
+   "responded, no violation" from "responded, action taken" and from
+   administrative closures.
 
-A few implementation choices are shaped by the reproducible-notebook
-toolchain rather than the analysis itself, and are recorded here so a
-reader regenerating the study understands them:
+## 10. Revision history
 
-- Every notebook cell imports what it uses inline (no shared setup
-  cell), so cells cache and re-run independently.
-- Figures are inlined as static images for portability across notebook
-  viewers.
-
-## 9. What would the next iteration look like
-
-1. **Descriptor-level stratification** — the highest-value follow-up.
-   The Bronx-faster gap is most plausibly a complaint-descriptor-mix
-   artifact: Bronx volume skews to "Loud Music / Party" (routes to NYPD,
-   closes fast at scene); Manhattan skews to commercial / construction
-   descriptors (route to DEP with multi-day SLA targets). The cleaned
-   record stream already carries the `descriptor` column
-   (`artifacts/clean_records.parquet`); a within-descriptor panel that
-   compares resolution times across boroughs would test whether the gap
-   survives descriptor control or dissolves into a routing / composition
-   artifact — the load-bearing question for any equity claim here.
-2. **Tract-level panel** via `nyc-geo-toolkit` crosswalk (~450
-   tract-level units per borough vs ~12 community boards; resolves
-   within-borough heterogeneity at finer grain).
-3. **Tract-level ACS covariates** (not just borough): real
-   Oaxaca-Blinder decomposition into race, poverty, age endowments
-   becomes well-defined.
-4. **Sampling fidelity**: pull days 1-14 of each month to reduce
-   within-month sampling noise.
-5. **Additional outcome**: `pct_same_day` as a robustness DV. Already
-   computed per cell (column `pct_same_day` on
-   `artifacts/panel.parquet`); regress it with the same four M1-M4
-   specs and report alongside resolution-hours.
-
-(The two items that appeared here in the April 2026 revision —
-`closed_date` upstream in `nyc311` and real CB centroids — are both
-resolved as of this rebuild; see §2, §5, and the §10 addendum.)
-
-## 10. Addendum — 2026-07 cold-run rebuild
-
-This revision documents a full cold-run rebuild of the study. The prior
-(April 2026) run shipped with a silently broken data cache; every number
-in it should be treated as superseded by the current artifacts. Four
-things changed:
-
-1. **Hour-grain resolution latency (nyc311 1.0.4).** The published run
-   computed resolution time in whole **days** because the `bulk_fetch`
-   CSV cache dropped `closed_date` and truncated timestamps to calendar
-   dates. `nyc311` 1.0.4 fixes the cache; the study now pins
-   `nyc311 >= 1.0.4` and measures latency at hour grain (median
-   0.86 hrs, mean 39.06 hrs). See §2.
-
-2. **Extended window.** The panel now spans 2020-01 → 2026-06 (78
-   months) rather than 2020-2024 (60 months): 164,515 day-1 records
-   fetched, 161,862 usable, 4,559 cell-months across 69 community
-   boards. Headline gap widened from the day-grain estimate to a
-   64.6-hour Bronx-faster gap (Bronx 8.63 hrs vs Manhattan 73.24 hrs).
-
-3. **Real-centroid spatial re-run.** Moran's *I* was recomputed on
-   `nyc-geo-toolkit` representative-point centroids over the extended
-   window. The result is **no statistically significant spatial
-   clustering** (2 km p = .380; 5 km p = .055, marginal; 1 km undefined;
-   LISA all-ns). This overturns an interim note that expected a
-   significant 5 km band — that expectation was computed on the broken,
-   shorter-window artifacts. See §5.
-
-4. **Centroid-merge label-format fix.** The community-board labels in
-   the panel are normalized to the format the `nyc-geo-toolkit` centroid
-   layer keys on, so cells merge to geometry correctly; 59 of 69 boards
-   now match (10 pseudo-CB / catch-all rows remain unmatched, as before).
-
-Net effect on the narrative: the direction of the headline (Bronx
-resolves faster than Manhattan) holds, but the magnitude, the panel
-dimensions, the inequality shares, the seasonality share, and the
-spatial finding all changed. The honest current story is a large
-Bronx-faster gap that is almost entirely within-borough (91%), most
-plausibly an agency-routing / descriptor-mix artifact, with no
-significant spatial clustering and no COVID structural break — not a
-demographic-bias finding.
+- **2026-04.** First version, on day-grain data (superseded; §2).
+- **2026-07.** Rebuilt on hour-grain data (nyc311 1.0.4), window
+  extended to 2026-06, real board centroids.
+- **2026-12.** External review. Changes: full population instead of the
+  day-1 sample (§3); borough-covariate regressions replaced by N = 5
+  association plus clustered comparison (§4); helicopter complaints
+  identified and handled separately (§5); Oaxaca-Blinder on month
+  dummies (which only restated the raw gap) replaced by a Kitagawa
+  decomposition by agency and descriptor; Theil decomposed into
+  borough, board and month components and also computed on pooled
+  board means; k-NN spatial weights (§7). Headline changed from "the
+  Bronx resolves noise complaints about 65 hours faster than Manhattan;
+  91% of inequality is within borough; no spatial clustering" to "the
+  typical complaint closes within about an hour everywhere; the gap in
+  means is helicopter complaints; within NYPD the Bronx has the longest
+  tail; board means are spatially clustered."

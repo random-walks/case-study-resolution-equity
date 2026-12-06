@@ -1,9 +1,10 @@
 {
-  "n_records": 164515,
+  "n_records": 4945716,
   "date_range_start": "2020-01-01",
-  "date_range_end": "2026-06-01",
+  "date_range_end": "2026-06-30",
   "n_boroughs": 5,
   "n_community_boards": 76,
-  "n_with_closed_date": 163018,
-  "pct_closed": 99.09
+  "n_with_closed_date": 4907188,
+  "pct_closed": 99.22,
+  "complaints_per_year": 760879
 }

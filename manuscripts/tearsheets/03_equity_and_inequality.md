@@ -1,138 +1,238 @@
 # 03 — Equity and inequality decomposition
 
-> **Tearsheet** for [`notebooks/03_equity_and_inequality.py`](../../notebooks/03_equity_and_inequality.py) · [HTML report](../../site/03_equity_and_inequality.html) · last run `2026-07-17T14:24:50+00:00`
+> **Tearsheet** for [`notebooks/03_equity_and_inequality.py`](../../notebooks/03_equity_and_inequality.py) · [HTML report](../../site/03_equity_and_inequality.html) · last run `2026-12-06T00:41:47+00:00`
 
-The headline claim of this showcase: **does mean noise-complaint
-resolution time differ systematically across NYC boroughs, and does
-that gap co-vary with borough-level demographics (poverty, race,
-age)?**
+Question: does noise-complaint resolution time differ across NYC
+boroughs, does the gap line up with borough demographics, and what
+drives it?
 
-Three steps:
+Four steps:
 
-1. **Two-way fixed-effects panel regression** of
-   `mean_resolution_hours ~ borough_demographics + board_FE + month_FE`
-   with cluster-robust SE on community-board. We use statsmodels OLS
-   (HC1) rather than `factor_factory.engines.panel_reg` here because
-   panel_reg is designed around count-outcome panels from raw records
-   and does not natively accept a pre-aggregated mean outcome. This
-   engine-fit decision is documented in `AUDIT.md` §4.
-2. **Theil index decomposition** (via
-   `factor_factory.engines.inequality`) separating the
-   between-borough share of total inequality in resolution-time from
-   the within-borough share.
-3. **Oaxaca-Blinder-style gap decomposition** between highest-income
-   borough (Manhattan) and lowest-income borough (Bronx), splitting
-   the resolution-time gap into "explained" (compositional) and
-   "unexplained" (return) components. Hand-rolled via statsmodels;
-   factor-factory's inequality engine ships Theil but not OB as of
-   1.0.2.
+1. **Borough-level association.** The only demographic covariates we
+   have are borough-level ACS aggregates, so they take five distinct
+   values. A regression on the ~5,400 community-board × month cells
+   would treat five data points as thousands (pseudo-replication). We
+   therefore aggregate to the five boroughs and report the association
+   descriptively (N = 5), and show what cell-level OLS with SEs
+   clustered on borough (G = 5, t(4) reference) gives for comparison.
+2. **Theil index decomposition**, nested: between boroughs, between
+   community boards within a borough, and within a board across months.
+   Computed on the board-level pooled means as well, so "within
+   borough" means differences between boards and not month-to-month
+   noise.
+3. **Agency-mix decomposition** of the Bronx-Manhattan gap. Complaints
+   route to DEP (the bare "Noise" type), EDC ("Noise - Helicopter") or
+   NYPD (every other "Noise - <subtype>" type). A Kitagawa decomposition splits the gap in the
+   mean, and in the share closed within 24 h, into a composition part
+   (different shares of agency / descriptor) and a rate part
+   (different resolution times within the same agency / descriptor).
+4. Figure 3, borough trajectories.
 
-Every coefficient is reported with SE, 95% CI, *t*, exact *p*, and
-effect size per `.claude/skills/diagnostics-aggressive.md`.
+Every estimate is descriptive. Nothing here is causally identified.
 
-**Panel with z-standardized covariates for equity regressions**
-
-| field | value |
-| --- | --- |
-| `n_cells` | `4559` |
-| `outcome_mean_hours` | `35.32` |
-| `outcome_sd_hours` | `185.8` |
-| `outcome_median_hours` | `5.76` |
-
-
-**Four-model OLS/TWFE equity regressions; HC1 in M1-M3, cluster-on-board in M4.**
+**Panel used for equity analysis; borough covariates take only five distinct values**
 
 | field | value |
 | --- | --- |
-| `M1_poverty_only.beta` | `-12.65` |
-| `M1_poverty_only.se` | `1.954` |
-| `M1_poverty_only.t` | `-6.476` |
-| `M1_poverty_only.p` | `9.402e-11` |
-| `M1_poverty_only.ci_low` | `-16.48` |
-| `M1_poverty_only.ci_high` | `-8.823` |
-| `M1_poverty_only.r2` | `0.004638` |
-| `M1_poverty_only.n` | `4559` |
-| `M1_poverty_only.df_resid` | `4557` |
-| `M2_full_covariates.beta` | `49.38` |
-| `M2_full_covariates.se` | `17.28` |
-| `M2_full_covariates.t` | `2.858` |
-| `M2_full_covariates.p` | `0.004269` |
-| `M2_full_covariates.ci_low` | `15.51` |
-| `M2_full_covariates.ci_high` | `83.26` |
-| `M2_full_covariates.r2` | `0.011` |
-| `M2_full_covariates.n` | `4559` |
-| `M2_full_covariates.df_resid` | `4555` |
-| `M3_plus_month_fe.beta` | `48.55` |
-| `M3_plus_month_fe.se` | `17.03` |
-| `M3_plus_month_fe.t` | `2.851` |
-| `M3_plus_month_fe.p` | `0.004362` |
-| `M3_plus_month_fe.ci_low` | `15.17` |
-| `M3_plus_month_fe.ci_high` | `81.93` |
-| `M3_plus_month_fe.r2` | `0.06355` |
-| `M3_plus_month_fe.n` | `4559` |
-| `M3_plus_month_fe.df_resid` | `4478` |
-| `M4_twfe_poverty_x_post_covid.beta` | `-7.248` |
-| `M4_twfe_poverty_x_post_covid.se` | `9.092` |
-| `M4_twfe_poverty_x_post_covid.t` | `-0.7972` |
-| `M4_twfe_poverty_x_post_covid.p` | `0.4254` |
-| `M4_twfe_poverty_x_post_covid.ci_low` | `-25.07` |
-| `M4_twfe_poverty_x_post_covid.ci_high` | `10.57` |
-| `M4_twfe_poverty_x_post_covid.r2` | `0.1728` |
-| `M4_twfe_poverty_x_post_covid.n` | `4559` |
-| `M4_twfe_poverty_x_post_covid.df_resid` | `4412` |
-| `M2_pct_black.beta` | `34.62` |
-| `M2_pct_black.se` | `14.69` |
-| `M2_pct_black.t` | `2.356` |
-| `M2_pct_black.p` | `0.01848` |
-| `M2_pct_black.ci_low` | `5.818` |
-| `M2_pct_black.ci_high` | `63.42` |
-| `M2_pct_black.r2` | `0.011` |
-| `M2_pct_black.n` | `4559` |
-| `M2_pct_black.df_resid` | `4555` |
-| `M2_pct_age65.beta` | `94.93` |
-| `M2_pct_age65.se` | `28.82` |
-| `M2_pct_age65.t` | `3.294` |
-| `M2_pct_age65.p` | `0.0009868` |
-| `M2_pct_age65.ci_low` | `38.45` |
-| `M2_pct_age65.ci_high` | `151.4` |
-| `M2_pct_age65.r2` | `0.011` |
-| `M2_pct_age65.n` | `4559` |
-| `M2_pct_age65.df_resid` | `4555` |
+| `n_cells` | `5407` |
+| `cell_mean_of_means_hours` | `10.49` |
+| `cell_median_of_means_hours` | `7.6` |
+| `n_distinct_poverty_values` | `5` |
 
 
-**Theil T decomposition: between- vs within-borough inequality in resolution hours**
+**Borough-level association of resolution time with poverty (N = 5) and the cell-level OLS for comparison**
 
 | field | value |
 | --- | --- |
-| `theil_T_overall` | `2.088` |
-| `theil_T_between_borough` | `0.1812` |
-| `theil_T_within_borough` | `1.907` |
-| `between_share_pct` | `8.68` |
-| `within_share_pct` | `91.32` |
-| `group_theil_T.BRONX` | `0.9693` |
-| `group_theil_T.BROOKLYN` | `2.006` |
-| `group_theil_T.MANHATTAN` | `1.662` |
-| `group_theil_T.QUEENS` | `2.472` |
-| `group_theil_T.STATEN ISLAND` | `1.808` |
-| `engine` | factor_factory.engines.inequality.TheilEngine (math reproduced inline because… |
+| `borough_level_N5.excl_helicopter.mean_hours.spearman_rho` | `0.3` |
+| `borough_level_N5.excl_helicopter.mean_hours.p_exact` | `0.683` |
+| `borough_level_N5.excl_helicopter.median_hours.spearman_rho` | `0.5` |
+| `borough_level_N5.excl_helicopter.median_hours.p_exact` | `0.45` |
+| `borough_level_N5.excl_helicopter.pct_within_24h.spearman_rho` | `0.2` |
+| `borough_level_N5.excl_helicopter.pct_within_24h.p_exact` | `0.783` |
+| `borough_level_N5.all.mean_hours.spearman_rho` | `-0.6` |
+| `borough_level_N5.all.mean_hours.p_exact` | `0.35` |
+| `borough_level_N5.all.median_hours.spearman_rho` | `0.5` |
+| `borough_level_N5.all.median_hours.p_exact` | `0.45` |
+| `borough_level_N5.all.pct_within_24h.spearman_rho` | `0.7` |
+| `borough_level_N5.all.pct_within_24h.p_exact` | `0.233` |
+| `cell_ols_poverty.beta_hours_per_sd` | `-1.283` |
+| `cell_ols_poverty.n_cells` | `5407` |
+| `cell_ols_poverty.hc1.se` | `0.208` |
+| `cell_ols_poverty.hc1.t` | `-6.17` |
+| `cell_ols_poverty.hc1.df` | `5405` |
+| `cell_ols_poverty.hc1.p` | `6.944e-10` |
+| `cell_ols_poverty.cluster_borough.se` | `1.268` |
+| `cell_ols_poverty.cluster_borough.t` | `-1.01` |
+| `cell_ols_poverty.cluster_borough.df` | `4` |
+| `cell_ols_poverty.cluster_borough.p` | `0.369` |
+| `cell_ols_poverty.cluster_borough.ci_low` | `-4.8` |
+| `cell_ols_poverty.cluster_borough.ci_high` | `2.24` |
+| `cell_ols_poverty.cluster_borough.n_clusters` | `5` |
+| `cell_ols_poverty.r2` | `0.01` |
+| `note` | Borough covariates take five distinct values, so the effective sample for any… |
 
 
-**Oaxaca-Blinder decomposition (Manhattan vs Bronx) on seasonality-controlled gap**
+**Nested Theil T decomposition of mean resolution hours (cell level and board level)**
 
 | field | value |
 | --- | --- |
-| `group_hi` | MANHATTAN |
-| `group_lo` | BRONX |
-| `mean_hi_hours` | `73.24` |
-| `mean_lo_hours` | `8.63` |
-| `gap_hours` | `-64.62` |
-| `explained_hours` | `0.33` |
-| `unexplained_hours` | `-64.95` |
-| `explained_share_pct` | `-0.51` |
-| `unexplained_share_pct` | `100.5` |
-| `n_hi` | `941` |
-| `n_lo` | `940` |
-| `note` | Covariates are month fixed effects only; all within-year seasonality is contr… |
+| `cell_level.theil_T_overall` | `0.3959` |
+| `cell_level.between_borough_pct` | `11.58` |
+| `cell_level.between_board_within_borough_pct` | `38.99` |
+| `cell_level.within_board_across_months_pct` | `49.43` |
+| `cell_level.n_units` | `5407` |
+| `board_level.theil_T_overall` | `0.1831` |
+| `board_level.between_borough_pct` | `28.71` |
+| `board_level.within_borough_pct` | `71.29` |
+| `board_level.n_boards` | `59` |
+| `board_level.board_mean_hours_min` | `3.34` |
+| `board_level.board_mean_hours_max` | `32.99` |
+| `note` | Theil T on means of a heavy-tailed outcome is driven by the long tail. Cell-l… |
+
+
+**Agency- and descriptor-mix decomposition of the Bronx-Manhattan resolution-time gap**
+
+| field | value |
+| --- | --- |
+| `bronx_minus_manhattan.agency.mean_hours.gap` | `-69` |
+| `bronx_minus_manhattan.agency.mean_hours.composition` | `-78.12` |
+| `bronx_minus_manhattan.agency.mean_hours.rate` | `9.118` |
+| `bronx_minus_manhattan.agency.mean_hours.composition_share_pct` | `113.2` |
+| `bronx_minus_manhattan.agency.mean_hours.n_categories` | `3` |
+| `bronx_minus_manhattan.agency.pct_within_24h.gap` | `6.4` |
+| `bronx_minus_manhattan.agency.pct_within_24h.composition` | `10.3` |
+| `bronx_minus_manhattan.agency.pct_within_24h.rate` | `-3.9` |
+| `bronx_minus_manhattan.agency.pct_within_24h.composition_share_pct` | `160.7` |
+| `bronx_minus_manhattan.agency.pct_within_24h.n_categories` | `3` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.mean_hours.gap` | `-69` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.mean_hours.composition` | `-79.19` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.mean_hours.rate` | `10.19` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.mean_hours.composition_share_pct` | `114.8` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.mean_hours.n_categories` | `45` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.pct_within_24h.gap` | `6.4` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.pct_within_24h.composition` | `9.5` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.pct_within_24h.rate` | `-3.1` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.pct_within_24h.composition_share_pct` | `148.3` |
+| `bronx_minus_manhattan.complaint_type_x_descriptor.pct_within_24h.n_categories` | `45` |
+| `by_agency_by_borough.NYPD.BRONX.n` | `1396372` |
+| `by_agency_by_borough.NYPD.BRONX.mean` | `10.45` |
+| `by_agency_by_borough.NYPD.BRONX.median` | `1.22` |
+| `by_agency_by_borough.NYPD.BRONX.p90` | `10.16` |
+| `by_agency_by_borough.NYPD.BRONX.pct_within_24h` | `95.73` |
+| `by_agency_by_borough.NYPD.BROOKLYN.n` | `1088023` |
+| `by_agency_by_borough.NYPD.BROOKLYN.mean` | `1.7` |
+| `by_agency_by_borough.NYPD.BROOKLYN.median` | `0.67` |
+| `by_agency_by_borough.NYPD.BROOKLYN.p90` | `2.93` |
+| `by_agency_by_borough.NYPD.BROOKLYN.pct_within_24h` | `99.87` |
+| `by_agency_by_borough.NYPD.MANHATTAN.n` | `1028340` |
+| `by_agency_by_borough.NYPD.MANHATTAN.mean` | `1.11` |
+| `by_agency_by_borough.NYPD.MANHATTAN.median` | `0.55` |
+| `by_agency_by_borough.NYPD.MANHATTAN.p90` | `2.39` |
+| `by_agency_by_borough.NYPD.MANHATTAN.pct_within_24h` | `99.95` |
+| `by_agency_by_borough.NYPD.QUEENS.n` | `829999` |
+| `by_agency_by_borough.NYPD.QUEENS.mean` | `2.51` |
+| `by_agency_by_borough.NYPD.QUEENS.median` | `0.81` |
+| `by_agency_by_borough.NYPD.QUEENS.p90` | `4.01` |
+| `by_agency_by_borough.NYPD.QUEENS.pct_within_24h` | `99.68` |
+| `by_agency_by_borough.NYPD.STATEN ISLAND.n` | `92863` |
+| `by_agency_by_borough.NYPD.STATEN ISLAND.mean` | `1.11` |
+| `by_agency_by_borough.NYPD.STATEN ISLAND.median` | `0.63` |
+| `by_agency_by_borough.NYPD.STATEN ISLAND.p90` | `2.31` |
+| `by_agency_by_borough.NYPD.STATEN ISLAND.pct_within_24h` | `99.93` |
+| `by_agency_by_borough.DEP.BRONX.n` | `29881` |
+| `by_agency_by_borough.DEP.BRONX.mean` | `94.26` |
+| `by_agency_by_borough.DEP.BRONX.median` | `62.27` |
+| `by_agency_by_borough.DEP.BRONX.p90` | `176.2` |
+| `by_agency_by_borough.DEP.BRONX.pct_within_24h` | `26.68` |
+| `by_agency_by_borough.DEP.BROOKLYN.n` | `97592` |
+| `by_agency_by_borough.DEP.BROOKLYN.mean` | `111` |
+| `by_agency_by_borough.DEP.BROOKLYN.median` | `67.1` |
+| `by_agency_by_borough.DEP.BROOKLYN.p90` | `236.8` |
+| `by_agency_by_borough.DEP.BROOKLYN.pct_within_24h` | `24.93` |
+| `by_agency_by_borough.DEP.MANHATTAN.n` | `126957` |
+| `by_agency_by_borough.DEP.MANHATTAN.mean` | `109.2` |
+| `by_agency_by_borough.DEP.MANHATTAN.median` | `63.78` |
+| `by_agency_by_borough.DEP.MANHATTAN.p90` | `219.6` |
+| `by_agency_by_borough.DEP.MANHATTAN.pct_within_24h` | `26.77` |
+| `by_agency_by_borough.DEP.QUEENS.n` | `65659` |
+| `by_agency_by_borough.DEP.QUEENS.mean` | `78` |
+| `by_agency_by_borough.DEP.QUEENS.median` | `40.73` |
+| `by_agency_by_borough.DEP.QUEENS.p90` | `171.1` |
+| `by_agency_by_borough.DEP.QUEENS.pct_within_24h` | `37.14` |
+| `by_agency_by_borough.DEP.STATEN ISLAND.n` | `11147` |
+| `by_agency_by_borough.DEP.STATEN ISLAND.mean` | `103.5` |
+| `by_agency_by_borough.DEP.STATEN ISLAND.median` | `58.9` |
+| `by_agency_by_borough.DEP.STATEN ISLAND.p90` | `211.7` |
+| `by_agency_by_borough.DEP.STATEN ISLAND.pct_within_24h` | `26.52` |
+| `by_agency_by_borough.EDC.BRONX.n` | `736` |
+| `by_agency_by_borough.EDC.BRONX.mean` | `1554` |
+| `by_agency_by_borough.EDC.BRONX.median` | `982.7` |
+| `by_agency_by_borough.EDC.BRONX.p90` | `3748` |
+| `by_agency_by_borough.EDC.BRONX.pct_within_24h` | `3.26` |
+| `by_agency_by_borough.EDC.BROOKLYN.n` | `13572` |
+| `by_agency_by_borough.EDC.BROOKLYN.mean` | `1850` |
+| `by_agency_by_borough.EDC.BROOKLYN.median` | `824.8` |
+| `by_agency_by_borough.EDC.BROOKLYN.p90` | `7083` |
+| `by_agency_by_borough.EDC.BROOKLYN.pct_within_24h` | `3.84` |
+| `by_agency_by_borough.EDC.MANHATTAN.n` | `56649` |
+| `by_agency_by_borough.EDC.MANHATTAN.mean` | `1490` |
+| `by_agency_by_borough.EDC.MANHATTAN.median` | `840.4` |
+| `by_agency_by_borough.EDC.MANHATTAN.p90` | `3719` |
+| `by_agency_by_borough.EDC.MANHATTAN.pct_within_24h` | `4.65` |
+| `by_agency_by_borough.EDC.QUEENS.n` | `24762` |
+| `by_agency_by_borough.EDC.QUEENS.mean` | `1914` |
+| `by_agency_by_borough.EDC.QUEENS.median` | `1029` |
+| `by_agency_by_borough.EDC.QUEENS.p90` | `4509` |
+| `by_agency_by_borough.EDC.QUEENS.pct_within_24h` | `3.14` |
+| `by_agency_by_borough.EDC.STATEN ISLAND.n` | `813` |
+| `by_agency_by_borough.EDC.STATEN ISLAND.mean` | `3002` |
+| `by_agency_by_borough.EDC.STATEN ISLAND.median` | `2530` |
+| `by_agency_by_borough.EDC.STATEN ISLAND.p90` | `8067` |
+| `by_agency_by_borough.EDC.STATEN ISLAND.pct_within_24h` | `2.09` |
+| `excluding_helicopter_by_borough.BRONX.n` | `1426253` |
+| `excluding_helicopter_by_borough.BRONX.mean` | `12.21` |
+| `excluding_helicopter_by_borough.BRONX.median` | `1.27` |
+| `excluding_helicopter_by_borough.BRONX.p90` | `12.04` |
+| `excluding_helicopter_by_borough.BRONX.pct_within_24h` | `94.29` |
+| `excluding_helicopter_by_borough.BROOKLYN.n` | `1185615` |
+| `excluding_helicopter_by_borough.BROOKLYN.mean` | `10.7` |
+| `excluding_helicopter_by_borough.BROOKLYN.median` | `0.75` |
+| `excluding_helicopter_by_borough.BROOKLYN.p90` | `6.42` |
+| `excluding_helicopter_by_borough.BROOKLYN.pct_within_24h` | `93.7` |
+| `excluding_helicopter_by_borough.MANHATTAN.n` | `1155297` |
+| `excluding_helicopter_by_borough.MANHATTAN.mean` | `12.98` |
+| `excluding_helicopter_by_borough.MANHATTAN.median` | `0.63` |
+| `excluding_helicopter_by_borough.MANHATTAN.p90` | `15.3` |
+| `excluding_helicopter_by_borough.MANHATTAN.pct_within_24h` | `91.91` |
+| `excluding_helicopter_by_borough.QUEENS.n` | `895658` |
+| `excluding_helicopter_by_borough.QUEENS.mean` | `8.04` |
+| `excluding_helicopter_by_borough.QUEENS.median` | `0.91` |
+| `excluding_helicopter_by_borough.QUEENS.p90` | `6.74` |
+| `excluding_helicopter_by_borough.QUEENS.pct_within_24h` | `95.09` |
+| `excluding_helicopter_by_borough.STATEN ISLAND.n` | `104010` |
+| `excluding_helicopter_by_borough.STATEN ISLAND.mean` | `12.09` |
+| `excluding_helicopter_by_borough.STATEN ISLAND.median` | `0.72` |
+| `excluding_helicopter_by_borough.STATEN ISLAND.p90` | `8.32` |
+| `excluding_helicopter_by_borough.STATEN ISLAND.pct_within_24h` | `92.07` |
+| `helicopter_share_of_total_hours_pct.BRONX` | `6.2` |
+| `helicopter_share_of_total_hours_pct.BROOKLYN` | `66.4` |
+| `helicopter_share_of_total_hours_pct.MANHATTAN` | `84.9` |
+| `helicopter_share_of_total_hours_pct.QUEENS` | `86.8` |
+| `helicopter_share_of_total_hours_pct.STATEN ISLAND` | `66` |
+| `nypd_pct_over_24h_top_boards.BRONX 12` | `12` |
+| `nypd_pct_over_24h_top_boards.BROOKLYN 15` | `1.4` |
+| `nypd_pct_over_24h_top_boards.QUEENS 10` | `1.4` |
+| `nypd_pct_over_24h_top_boards.Unspecified QUEENS` | `1.3` |
+| `nypd_pct_over_24h_top_boards.Unspecified BRONX` | `1.2` |
+| `bronx_nypd_pct_over_24h_by_year.2020` | `4.4` |
+| `bronx_nypd_pct_over_24h_by_year.2021` | `7.1` |
+| `bronx_nypd_pct_over_24h_by_year.2022` | `9.2` |
+| `bronx_nypd_pct_over_24h_by_year.2023` | `0.8` |
+| `bronx_nypd_pct_over_24h_by_year.2024` | `2.2` |
+| `bronx_nypd_pct_over_24h_by_year.2025` | `2.2` |
+| `bronx_nypd_pct_over_24h_by_year.2026` | `0.2` |
+| `note` | Kitagawa decomposition, Bronx minus Manhattan. 'composition' is the part of t… |
 
 
 ![fig3_borough_trajectories](../../artifacts/figures/figure-3-borough-trajectories.png)

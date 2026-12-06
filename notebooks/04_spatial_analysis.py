@@ -10,15 +10,16 @@
 # geotagged points. Two questions:
 #
 # 1. **Is the resolution-time equity gap spatially clustered?** We
-#    compute global Moran's *I* on the pooled full-window cell-mean
-#    resolution time, at three distance-band weight matrices
-#    (1 km, 2 km, 5 km) for sensitivity per
-#    `.claude/skills/diagnostics-aggressive.md` §Spatial.
+#    compute global Moran's *I* on the pooled full-window mean
+#    resolution time (helicopter complaints excluded, as in the panel),
+#    with k-nearest-neighbour weights for k = 4, 6, 8. An earlier version
+#    used 1/2/5 km distance bands; at community-board scale the 2 km band
+#    left most boards with no neighbour (0.44 on average), so the test
+#    had almost nothing to work with.
 # 2. **Where are the local clusters?** We classify every community
-#    board into LISA categories (HH / LL / HL / LH / ns) using the
-#    2 km-band weights — the middle specification.
+#    board into LISA categories (HH / LL / HL / LH / ns) using k = 6.
 #
-# Engine: hand-rolled Moran's I / LISA (distance-band weights, no
+# Engine: hand-rolled Moran's I / LISA (k-NN weights, no
 # pysal dependency) — `factor_factory.engines.spatial` expects a
 # per-record Panel with `(latitude, longitude)`, and our outcome is a
 # CB-aggregated float, not a per-record panel (AUDIT.md §6). Community-
@@ -36,8 +37,16 @@ np.random.seed(42)
 panel_df = pd.read_parquet("artifacts/panel.parquet")
 
 # Pool the full window per CB: weighted mean of monthly resolutions by complaint count
+# Pool by board only; a few records carry a board code from another
+# borough (Marble Hill, Rikers Island), so each board gets its majority
+# borough rather than appearing twice at the same centroid.
+_maj = (
+    panel_df.groupby(["community_board", "borough"])["n_complaints"].sum()
+    .reset_index().sort_values("n_complaints").drop_duplicates("community_board", keep="last")
+    .set_index("community_board")["borough"]
+)
 pooled = (
-    panel_df.groupby(["community_board", "borough"])
+    panel_df.groupby("community_board")
     .apply(
         lambda g: pd.Series(
             {
@@ -50,6 +59,7 @@ pooled = (
     )
     .reset_index()
 )
+pooled["borough"] = pooled["community_board"].map(_maj)
 pooled.to_parquet("artifacts/pooled_cb.parquet", index=False)
 jc.save(
     {
@@ -187,10 +197,18 @@ def _num_or_none(x):
     return None if (x is None or not np.isfinite(x)) else x
 
 
+def knn_weights(d, k):
+    W = np.zeros_like(d)
+    for i in range(len(d)):
+        order = np.argsort(d[i])
+        nbrs = [j for j in order if j != i][:k]
+        W[i, nbrs] = 1.0
+    return W
+
+
 sweep = []
-for band_km in (1.0, 2.0, 5.0):
-    W = (dist_km <= band_km).astype(float)
-    np.fill_diagonal(W, 0.0)
+for k in (4, 6, 8):
+    W = knn_weights(dist_km, k)
     n_neighbors = float(W.sum(axis=1).mean())
     # A band with no CB pairs in range leaves Moran's I undefined; emit
     # null rather than NaN (the 1 km band is empty at CB scale).
@@ -200,7 +218,8 @@ for band_km in (1.0, 2.0, 5.0):
         I, E, z, p = morans_i(y_centered, W)
     sweep.append(
         {
-            "band_km": band_km,
+            "k": k,
+            "mean_neighbor_distance_km": round(float((dist_km * W).sum() / W.sum()), 2),
             "mean_neighbors": round(n_neighbors, 2),
             "morans_i": _num_or_none(round(I, 4) if np.isfinite(I) else I),
             "expected_I": _num_or_none(round(E, 4) if np.isfinite(E) else E),
@@ -209,7 +228,7 @@ for band_km in (1.0, 2.0, 5.0):
         }
     )
 
-jc.save(sweep, "artifacts/morans_i_sweep.json", caption="Moran's I sensitivity across three distance bands (999 permutation reps)")
+jc.save(sweep, "artifacts/morans_i_sweep.json", caption="Moran's I sensitivity across k-nearest-neighbour weights, k = 4, 6, 8 (999 permutation reps)")
 
 # %% tags=["jc.step", "name=lisa", "deps=centroids"]
 import jellycell.api as jc
@@ -236,8 +255,11 @@ dist_km = np.zeros((n, n))
 for i in range(n):
     dist_km[i] = haversine(lats[i], lons[i], lats, lons)
 
-W = (dist_km <= 2.0).astype(float)
-np.fill_diagonal(W, 0.0)
+K_LISA = 6
+W = np.zeros_like(dist_km)
+for i in range(n):
+    order = np.argsort(dist_km[i])
+    W[i, [j for j in order if j != i][:K_LISA]] = 1.0
 row_sum = W.sum(axis=1, keepdims=True)
 row_sum[row_sum == 0] = 1.0
 W_std = W / row_sum
@@ -281,14 +303,18 @@ pooled.to_parquet("artifacts/lisa.parquet", index=False)
 label_counts = pd.Series(labels).value_counts().to_dict()
 jc.save(
     {
-        "band_km": 2.0,
+        "k": K_LISA,
         "n_cb": int(n),
+        "n_significant_uncorrected": int((p_lisa < 0.05).sum()),
+        "n_significant_bh_fdr_05": int(
+            (np.sort(p_lisa) <= 0.05 * np.arange(1, n + 1) / n).nonzero()[0].max() + 1
+        ) if (np.sort(p_lisa) <= 0.05 * np.arange(1, n + 1) / n).any() else 0,
         "label_counts": {k: int(v) for k, v in label_counts.items()},
         "HH_boroughs": pooled.loc[pooled["lisa_label"] == "HH", "borough"].value_counts().to_dict(),
         "LL_boroughs": pooled.loc[pooled["lisa_label"] == "LL", "borough"].value_counts().to_dict(),
     },
     "artifacts/lisa_summary.json",
-    caption="Local Indicators of Spatial Association (LISA) at 2 km band; labels HH/LL/HL/LH/ns",
+    caption="Local Indicators of Spatial Association (LISA), k = 6 nearest neighbours; labels HH/LL/HL/LH/ns",
 )
 
 # %% tags=["jc.table", "name=spatial_sweep_table"]
@@ -302,8 +328,8 @@ tbl["p_perm_999"] = tbl["p_perm_999"].astype(str)
 jc.table(
     tbl,
     name="spatial_sweep_table",
-    caption="Table 5. Moran's I sensitivity to distance-band weights (1 km, 2 km, 5 km); 999-permutation p-values.",
-    notes="Row-standardized binary distance-band weights. Expected I under null = -1/(N-1). Conclusion: no significant spatial autocorrelation at 1 km or 2 km (1 km has zero neighbors under this weighting; 2 km z = 0.44, p = .38); the 5 km band is marginal (z = 1.77, p = .055) but does not clear conventional significance. No consistent spatial clustering across bands.",
+    caption="Table 6. Moran's I sensitivity to k-nearest-neighbour weights (k = 4, 6, 8); 999-permutation p-values.",
+    notes="Row-standardized k-NN weights on community-board representative points. Expected I under null = -1/(N-1).",
 )
 
 # %% tags=["jc.figure", "name=fig4_lisa_map"]
@@ -333,7 +359,7 @@ for lbl, g in pooled.groupby("lisa_label"):
     )
 ax.set_xlabel("Longitude")
 ax.set_ylabel("Latitude")
-ax.set_title("LISA classification at 2 km band — NYC community boards, pooled 2020–2026")
+ax.set_title("LISA classification (k = 6 neighbours) — NYC community boards, pooled 2020–2026")
 ax.legend(loc="lower right", fontsize=9, title="Cluster type")
 ax.set_aspect(1.3)
 ax.grid(alpha=0.3)

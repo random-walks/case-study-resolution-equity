@@ -1,58 +1,438 @@
 {
   "pipeline": {
-    "n_records_fetched": 164515,
-    "pct_with_closed_date": 99.09,
-    "n_usable_records": 161862,
-    "median_resolution_hours": 0.86,
-    "mean_resolution_hours": 39.06,
-    "p90_resolution_hours": 20.43,
-    "panel_dim_cells": 4559,
-    "panel_dim_community_boards": 69,
-    "panel_dim_months": 78
+    "n_records_fetched": 4945716,
+    "complaints_per_year": 760879,
+    "pct_with_closed_date": 99.22,
+    "n_usable_records": 4863365,
+    "median_resolution_hours": 0.87,
+    "mean_resolution_hours": 44.01,
+    "p90_resolution_hours": 14.76,
+    "pct_within_24h": 91.89,
+    "pct_of_total_hours_from_over_24h": 95.9,
+    "pct_helicopter": 1.98,
+    "panel_dim_cells": 5407,
+    "panel_dim_community_boards": 75,
+    "panel_dim_months": 78,
+    "day1_monthly_corr": 0.648
+  },
+  "borough": {
+    "all": {
+      "BRONX": {
+        "n_complaints": 1426989.0,
+        "median_hours": 1.27,
+        "p75_hours": 4.08,
+        "p90_hours": 12.11,
+        "pct_within_24h": 94.2,
+        "pct_over_7d": 1.59,
+        "mean_hours": 13.0,
+        "pct_dep": 2.1,
+        "pct_helicopter": 0.05,
+        "median_household_income": 46838.0,
+        "pct_poverty": 26.4
+      },
+      "BROOKLYN": {
+        "n_complaints": 1199187.0,
+        "median_hours": 0.77,
+        "p75_hours": 1.94,
+        "p90_hours": 8.03,
+        "pct_within_24h": 92.7,
+        "pct_over_7d": 2.81,
+        "mean_hours": 31.51,
+        "pct_dep": 8.1,
+        "pct_helicopter": 1.13,
+        "median_household_income": 74692.0,
+        "pct_poverty": 18.4
+      },
+      "MANHATTAN": {
+        "n_complaints": 1211946.0,
+        "median_hours": 0.68,
+        "p75_hours": 2.1,
+        "p90_hours": 52.62,
+        "pct_within_24h": 87.8,
+        "pct_over_7d": 6.29,
+        "mean_hours": 82.0,
+        "pct_dep": 10.5,
+        "pct_helicopter": 4.67,
+        "median_household_income": 99880.0,
+        "pct_poverty": 15.7
+      },
+      "QUEENS": {
+        "n_complaints": 920420.0,
+        "median_hours": 0.95,
+        "p75_hours": 2.66,
+        "p90_hours": 10.46,
+        "pct_within_24h": 92.6,
+        "pct_over_7d": 3.53,
+        "mean_hours": 59.33,
+        "pct_dep": 7.1,
+        "pct_helicopter": 2.69,
+        "median_household_income": 79771.0,
+        "pct_poverty": 12.7
+      },
+      "STATEN ISLAND": {
+        "n_complaints": 104823.0,
+        "median_hours": 0.73,
+        "p75_hours": 1.71,
+        "p90_hours": 12.2,
+        "pct_within_24h": 91.4,
+        "pct_over_7d": 2.75,
+        "mean_hours": 35.28,
+        "pct_dep": 10.6,
+        "pct_helicopter": 0.78,
+        "median_household_income": 90452.0,
+        "pct_poverty": 11.2
+      }
+    },
+    "excl_helicopter": {
+      "BRONX": {
+        "n_complaints": 1426253.0,
+        "median_hours": 1.27,
+        "p75_hours": 4.07,
+        "p90_hours": 12.04,
+        "pct_within_24h": 94.3,
+        "pct_over_7d": 1.54,
+        "mean_hours": 12.21,
+        "pct_dep": 2.1,
+        "pct_helicopter": 0.0,
+        "median_household_income": 46838.0,
+        "pct_poverty": 26.4
+      },
+      "BROOKLYN": {
+        "n_complaints": 1185615.0,
+        "median_hours": 0.75,
+        "p75_hours": 1.86,
+        "p90_hours": 6.42,
+        "pct_within_24h": 93.7,
+        "pct_over_7d": 1.75,
+        "mean_hours": 10.7,
+        "pct_dep": 8.2,
+        "pct_helicopter": 0.0,
+        "median_household_income": 74692.0,
+        "pct_poverty": 18.4
+      },
+      "MANHATTAN": {
+        "n_complaints": 1155297.0,
+        "median_hours": 0.63,
+        "p75_hours": 1.67,
+        "p90_hours": 15.3,
+        "pct_within_24h": 91.9,
+        "pct_over_7d": 2.03,
+        "mean_hours": 12.98,
+        "pct_dep": 11.0,
+        "pct_helicopter": 0.0,
+        "median_household_income": 99880.0,
+        "pct_poverty": 15.7
+      },
+      "QUEENS": {
+        "n_complaints": 895658.0,
+        "median_hours": 0.91,
+        "p75_hours": 2.41,
+        "p90_hours": 6.74,
+        "pct_within_24h": 95.1,
+        "pct_over_7d": 0.98,
+        "mean_hours": 8.04,
+        "pct_dep": 7.3,
+        "pct_helicopter": 0.0,
+        "median_household_income": 79771.0,
+        "pct_poverty": 12.7
+      },
+      "STATEN ISLAND": {
+        "n_complaints": 104010.0,
+        "median_hours": 0.72,
+        "p75_hours": 1.66,
+        "p90_hours": 8.32,
+        "pct_within_24h": 92.1,
+        "pct_over_7d": 2.02,
+        "mean_hours": 12.09,
+        "pct_dep": 10.7,
+        "pct_helicopter": 0.0,
+        "median_household_income": 90452.0,
+        "pct_poverty": 11.2
+      }
+    }
+  },
+  "agency": {
+    "by_agency_by_borough": {
+      "NYPD": {
+        "BRONX": {
+          "n": 1396372,
+          "mean": 10.45,
+          "median": 1.22,
+          "p90": 10.16,
+          "pct_within_24h": 95.73
+        },
+        "BROOKLYN": {
+          "n": 1088023,
+          "mean": 1.7,
+          "median": 0.67,
+          "p90": 2.93,
+          "pct_within_24h": 99.87
+        },
+        "MANHATTAN": {
+          "n": 1028340,
+          "mean": 1.11,
+          "median": 0.55,
+          "p90": 2.39,
+          "pct_within_24h": 99.95
+        },
+        "QUEENS": {
+          "n": 829999,
+          "mean": 2.51,
+          "median": 0.81,
+          "p90": 4.01,
+          "pct_within_24h": 99.68
+        },
+        "STATEN ISLAND": {
+          "n": 92863,
+          "mean": 1.11,
+          "median": 0.63,
+          "p90": 2.31,
+          "pct_within_24h": 99.93
+        }
+      },
+      "DEP": {
+        "BRONX": {
+          "n": 29881,
+          "mean": 94.26,
+          "median": 62.27,
+          "p90": 176.23,
+          "pct_within_24h": 26.68
+        },
+        "BROOKLYN": {
+          "n": 97592,
+          "mean": 111.0,
+          "median": 67.1,
+          "p90": 236.75,
+          "pct_within_24h": 24.93
+        },
+        "MANHATTAN": {
+          "n": 126957,
+          "mean": 109.2,
+          "median": 63.78,
+          "p90": 219.62,
+          "pct_within_24h": 26.77
+        },
+        "QUEENS": {
+          "n": 65659,
+          "mean": 78.0,
+          "median": 40.73,
+          "p90": 171.07,
+          "pct_within_24h": 37.14
+        },
+        "STATEN ISLAND": {
+          "n": 11147,
+          "mean": 103.52,
+          "median": 58.9,
+          "p90": 211.72,
+          "pct_within_24h": 26.52
+        }
+      },
+      "EDC": {
+        "BRONX": {
+          "n": 736,
+          "mean": 1554.0,
+          "median": 982.67,
+          "p90": 3748.17,
+          "pct_within_24h": 3.26
+        },
+        "BROOKLYN": {
+          "n": 13572,
+          "mean": 1850.07,
+          "median": 824.8,
+          "p90": 7083.27,
+          "pct_within_24h": 3.84
+        },
+        "MANHATTAN": {
+          "n": 56649,
+          "mean": 1489.6,
+          "median": 840.39,
+          "p90": 3718.72,
+          "pct_within_24h": 4.65
+        },
+        "QUEENS": {
+          "n": 24762,
+          "mean": 1914.25,
+          "median": 1028.76,
+          "p90": 4509.39,
+          "pct_within_24h": 3.14
+        },
+        "STATEN ISLAND": {
+          "n": 813,
+          "mean": 3002.18,
+          "median": 2529.7,
+          "p90": 8067.24,
+          "pct_within_24h": 2.09
+        }
+      }
+    },
+    "helicopter_share_of_total_hours_pct": {
+      "BRONX": 6.2,
+      "BROOKLYN": 66.4,
+      "MANHATTAN": 84.9,
+      "QUEENS": 86.8,
+      "STATEN ISLAND": 66.0
+    },
+    "bronx_minus_manhattan": {
+      "agency": {
+        "mean_hours": {
+          "gap": -69.004,
+          "composition": -78.123,
+          "rate": 9.118,
+          "composition_share_pct": 113.2,
+          "n_categories": 3
+        },
+        "pct_within_24h": {
+          "gap": 6.4,
+          "composition": 10.3,
+          "rate": -3.9,
+          "composition_share_pct": 160.7,
+          "n_categories": 3
+        }
+      },
+      "complaint_type_x_descriptor": {
+        "mean_hours": {
+          "gap": -69.004,
+          "composition": -79.195,
+          "rate": 10.191,
+          "composition_share_pct": 114.8,
+          "n_categories": 45
+        },
+        "pct_within_24h": {
+          "gap": 6.4,
+          "composition": 9.5,
+          "rate": -3.1,
+          "composition_share_pct": 148.3,
+          "n_categories": 45
+        }
+      }
+    }
   },
   "temporal": {
-    "stl_seasonal_amplitude_hours": 139.71,
-    "stl_variance_share_seasonal": 0.114,
-    "stl_peak_month": 12,
-    "stl_trough_month": 9,
+    "stl_seasonal_amplitude_hours": 14.39,
+    "stl_variance_share_seasonal": 0.038,
+    "stl_variance_share_residual": 0.911,
+    "stl_peak_month": 2,
+    "stl_trough_month": 7,
     "resolution_changepoints": [],
     "volume_changepoints": []
   },
   "equity": {
-    "M1_poverty_beta_hours_per_sd": -12.652015085227696,
-    "M1_poverty_se": 1.953596326493215,
-    "M1_poverty_ci": [
-      -16.48099352548415,
-      -8.823036644971241
-    ],
-    "M1_poverty_t": -6.476268875842216,
-    "M1_poverty_p": 9.401844946926854e-11,
-    "M2_poverty_beta": 49.384524996053266,
-    "M2_poverty_p": 0.004269076583814713,
-    "M2_pct_black_beta": 34.61647797453619,
-    "M2_pct_black_p": 0.01847850345583373,
-    "M2_pct_age65_beta": 94.92921776472114,
-    "M2_pct_age65_p": 0.0009868102719162177,
-    "M4_twfe_poverty_post_covid_beta": -7.247690900072469,
-    "M4_twfe_p": 0.42535467370529023
+    "borough_level_N5": {
+      "excl_helicopter": {
+        "mean_hours": {
+          "spearman_rho": 0.3,
+          "p_exact": 0.683
+        },
+        "median_hours": {
+          "spearman_rho": 0.5,
+          "p_exact": 0.45
+        },
+        "pct_within_24h": {
+          "spearman_rho": 0.2,
+          "p_exact": 0.783
+        }
+      },
+      "all": {
+        "mean_hours": {
+          "spearman_rho": -0.6,
+          "p_exact": 0.35
+        },
+        "median_hours": {
+          "spearman_rho": 0.5,
+          "p_exact": 0.45
+        },
+        "pct_within_24h": {
+          "spearman_rho": 0.7,
+          "p_exact": 0.233
+        }
+      }
+    },
+    "cell_ols_poverty": {
+      "beta_hours_per_sd": -1.283,
+      "n_cells": 5407,
+      "hc1": {
+        "se": 0.208,
+        "t": -6.17,
+        "df": 5405,
+        "p": 6.944143321643658e-10
+      },
+      "cluster_borough": {
+        "se": 1.268,
+        "t": -1.01,
+        "df": 4,
+        "p": 0.369,
+        "ci_low": -4.8,
+        "ci_high": 2.24,
+        "n_clusters": 5
+      },
+      "r2": 0.01
+    },
+    "note": "Borough covariates take five distinct values, so the effective sample for any demographic association is five boroughs. Multi-covariate models (poverty + race + age) would fit four parameters to five points and are not reported."
   },
   "inequality": {
-    "theil_T_overall": 2.0878,
-    "theil_between_share_pct": 8.68,
-    "theil_within_share_pct": 91.32,
-    "oaxaca_gap_bronx_minus_manhattan_hours": -64.62,
-    "oaxaca_explained_share_pct": -0.51,
-    "oaxaca_unexplained_share_pct": 100.51
+    "cell_level": {
+      "theil_T_overall": 0.3959,
+      "between_borough_pct": 11.58,
+      "between_board_within_borough_pct": 38.99,
+      "within_board_across_months_pct": 49.43,
+      "n_units": 5407
+    },
+    "board_level": {
+      "theil_T_overall": 0.1831,
+      "between_borough_pct": 28.71,
+      "within_borough_pct": 71.29,
+      "n_boards": 59,
+      "board_mean_hours_min": 3.34,
+      "board_mean_hours_max": 32.99
+    },
+    "note": "Theil T on means of a heavy-tailed outcome is driven by the long tail. Cell-level 'within' shares include month-to-month variation inside a board; the board-level decomposition removes that."
   },
   "spatial": {
-    "morans_i_1km": null,
-    "morans_i_2km": 0.1015,
-    "morans_i_5km": 0.1073,
-    "morans_i_2km_p": 0.3804,
-    "lisa_HH_count": 0,
-    "lisa_LL_count": 0,
-    "lisa_HL_count": 0,
-    "lisa_LH_count": 0,
-    "lisa_ns_count": 59
+    "sweep": [
+      {
+        "k": 4,
+        "mean_neighbor_distance_km": 3.73,
+        "mean_neighbors": 4.0,
+        "morans_i": 0.5463,
+        "expected_I": -0.0172,
+        "z": 6.94,
+        "p_perm_999": 0.0
+      },
+      {
+        "k": 6,
+        "mean_neighbor_distance_km": 4.25,
+        "mean_neighbors": 6.0,
+        "morans_i": 0.5112,
+        "expected_I": -0.0172,
+        "z": 8.006,
+        "p_perm_999": 0.0
+      },
+      {
+        "k": 8,
+        "mean_neighbor_distance_km": 4.76,
+        "mean_neighbors": 8.0,
+        "morans_i": 0.4777,
+        "expected_I": -0.0172,
+        "z": 8.76,
+        "p_perm_999": 0.0
+      }
+    ],
+    "lisa_k": 6,
+    "lisa_counts": {
+      "ns": 46,
+      "HH": 9,
+      "LL": 3,
+      "HL": 1
+    },
+    "lisa_HH_boroughs": {
+      "MANHATTAN": 7,
+      "BROOKLYN": 2
+    },
+    "lisa_LL_boroughs": {
+      "BRONX": 3
+    },
+    "lisa_n_significant_uncorrected": 13,
+    "lisa_n_significant_bh": 6,
+    "n_cb": 59
   }
 }

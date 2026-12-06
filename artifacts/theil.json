@@ -1,15 +1,18 @@
 {
-  "theil_T_overall": 2.0878,
-  "theil_T_between_borough": 0.1812,
-  "theil_T_within_borough": 1.9066,
-  "between_share_pct": 8.68,
-  "within_share_pct": 91.32,
-  "group_theil_T": {
-    "BRONX": 0.9693,
-    "BROOKLYN": 2.0064,
-    "MANHATTAN": 1.6618,
-    "QUEENS": 2.472,
-    "STATEN ISLAND": 1.8076
+  "cell_level": {
+    "theil_T_overall": 0.3959,
+    "between_borough_pct": 11.58,
+    "between_board_within_borough_pct": 38.99,
+    "within_board_across_months_pct": 49.43,
+    "n_units": 5407
   },
-  "engine": "factor_factory.engines.inequality.TheilEngine (math reproduced inline because TheilEngine's canonical call path expects a Panel with integer count outcome)"
+  "board_level": {
+    "theil_T_overall": 0.1831,
+    "between_borough_pct": 28.71,
+    "within_borough_pct": 71.29,
+    "n_boards": 59,
+    "board_mean_hours_min": 3.34,
+    "board_mean_hours_max": 32.99
+  },
+  "note": "Theil T on means of a heavy-tailed outcome is driven by the long tail. Cell-level 'within' shares include month-to-month variation inside a board; the board-level decomposition removes that."
 }

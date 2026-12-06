@@ -1,8 +1,10 @@
 {
-  "n_cells": 4559,
-  "n_community_boards": 69,
+  "n_cells": 5407,
+  "n_cells_before_min5_filter": 5718,
+  "n_community_boards": 75,
   "n_months": 78,
   "start": "2020-01",
   "end": "2026-06",
-  "mean_cells_per_month": 58.4
+  "mean_complaints_per_cell": 881.5,
+  "median_complaints_per_cell": 688.0
 }

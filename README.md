@@ -4,9 +4,9 @@ Equity audit of NYC 311 noise-complaint **hour-grain** resolution times
 (2020-01 → 2026-06). Fetches records with `nyc311.pipeline.bulk_fetch`
 (requires `nyc311 >= 1.0.4`, the release whose cache preserves
 full-timestamp `closed_date`); uses `factor-factory` for STL +
-changepoint + inequality decomposition, `statsmodels` for the panel
-regressions, and a hand-rolled distance-band Moran's *I* / LISA for
-spatial sensitivity analysis.
+changepoint + inequality decomposition, `statsmodels` for the
+comparison regression, and a hand-rolled k-nearest-neighbour Moran's
+*I* / LISA for the spatial analysis.
 
 > Standalone repo since 2026-07 — extracted with full history from
 > `blaise-website` `packages/python-showcase/`. The published post at
@@ -18,51 +18,53 @@ spatial sensitivity analysis.
 
 ```bash
 uv sync
-for nb in notebooks/[0-9]*.py; do uv run jellycell run "$nb"; done
-uv run jellycell render
+for nb in notebooks/[0-9]*.py; do
+  uv run jellycell run --force "$nb"
+  uv run jellycell export tearsheet "$nb"   # refreshes manuscripts/tearsheets/
+done
 uv run jellycell lint
 ```
 
 First run: the notebook-01 `bulk_fetch` cell downloads the full
-~3.75 M-row noise-complaint population into `data/cache/bulk/` —
-roughly 30-60 minutes depending on Socrata rate limits (pass
-`bulk_fetch`'s `app_token` argument for a faster fetch; `jellycell.toml`
-sets the run timeout to 5400 s to accommodate it) — then notebooks
-02-05 run in single-digit seconds each (notebook 02: ~8 s). Subsequent
-runs: everything hits the cached parquet and completes in a few
-seconds total.
+noise-complaint population (about 4.9 M rows, 1.5 GB of CSVs) into
+`data/cache/bulk/`, roughly 30-60 minutes depending on Socrata rate
+limits (`jellycell.toml` sets the run timeout to 5400 s). After that,
+all five notebooks run in about 30 seconds from the cache. Use `--force`
+after changing an upstream cell: cells pass data through files, so a
+partly cached run can fail.
 
 ## Headline finding
 
-Across the 2020-01 → 2026-06 panel (**69 community boards over 78
-months — 4,559 non-empty cell-months (unbalanced panel), 161,862
-usable resolved complaints**) the Bronx
-resolves its noise complaints roughly **65 hours faster** on average
-than Manhattan (8.63 vs 73.24 hours) — the opposite of the naive
-expectation that lower-income boroughs suffer slower service. Theil
-decomposition confirms the story: 91.3% of community-board
-resolution-time inequality is **within** borough; only 8.7% is
-**between** boroughs. Poverty still predicts resolution time
-significantly (M1: β = −12.65 hrs per +1 SD, *p* < .001), but its sign
-flips once age-structure and racial-composition covariates enter
-(M2: β = +49.38, *p* = .004) — multicollinearity between borough-level
-demographics is the dominant signal. There is no statistically
-significant spatial clustering and no COVID structural break.
+Across 4.86 million resolved noise complaints (2020-01 to 2026-06), the
+typical complaint closes within about an hour and a half in every
+borough (medians 0.68-1.27 hours; at least 87.8% closed within 24
+hours). Borough means differ a lot (Bronx 13.0 hours, Manhattan 82.0),
+but that gap is almost entirely helicopter complaints, which EDC closes
+after weeks and which Manhattan and Queens file in volume. Without them,
+borough means are 8.0-13.0 hours. Among NYPD-handled complaints (91% of
+the total) the Bronx has the longest tail (4.3% open more than a day vs
+at most 0.3% elsewhere), concentrated in community board 12 and in
+2020-2022. With only five boroughs of demographic data, no association
+between borough poverty and resolution time can be detected. Pooled
+board means are spatially clustered (Moran's *I* = 0.51, k = 6).
 
 See [`manuscripts/MANUSCRIPT.md`](manuscripts/MANUSCRIPT.md) for the
-full write-up, [`manuscripts/FINDINGS.md`](manuscripts/FINDINGS.md)
-for the auto-regenerated headline table, and
-[`manuscripts/AUDIT.md`](manuscripts/AUDIT.md) for the honest
-limitations and engine-fit decisions.
+write-up, [`manuscripts/FINDINGS.md`](manuscripts/FINDINGS.md) for the
+auto-generated numbers, and [`manuscripts/AUDIT.md`](manuscripts/AUDIT.md)
+for limitations, implementation choices and revision history.
+
+This study also serves as a worked example of the blaise-oss toolchain:
+`factor-factory` engines (STL, PELT, Theil) and `jellycell` notebooks
+taking a raw NYC Open Data pull to a regenerable findings sheet.
 
 ## Notebook map
 
 | File | Purpose |
 |---|---|
-| `notebooks/01_load_and_explore.py` | `nyc311.pipeline.bulk_fetch` (day-1-of-month sample); community-board × month panel; descriptives (Table 2, Figure 1) |
-| `notebooks/02_temporal_analysis.py` | STL decomposition + PELT change-points (Table 3, Figure 2) |
-| `notebooks/03_equity_and_inequality.py` | 4-model panel regression + Theil + Oaxaca-Blinder (Tables 4-5, Figure 3) |
-| `notebooks/04_spatial_analysis.py` | Moran's *I* at 1/2/5 km bands + LISA classification (Table 6, Figure 4) |
+| `notebooks/01_load_and_explore.py` | `nyc311.pipeline.bulk_fetch` (full population); cleaning and agency routing; day-1 representativeness check; borough distributions (Table 2); board × month panel; Figure 1 |
+| `notebooks/02_temporal_analysis.py` | STL decomposition + PELT change-points (Table 7, Figure 2) |
+| `notebooks/03_equity_and_inequality.py` | Borough association (N = 5), nested Theil, Kitagawa agency-mix decomposition (Tables 3-5, Figure 3) |
+| `notebooks/04_spatial_analysis.py` | Moran's *I* with k-NN weights (k = 4, 6, 8) + LISA (Table 6, Figure 4) |
 | `notebooks/05_findings.py` | Synthesis → `manuscripts/FINDINGS.md` with stable overrides |
 
 ## File tour
@@ -75,7 +77,7 @@ case-study-resolution-equity/
 │   ├── README.md                    # Socrata fetch contract
 │   ├── acs_borough_2022.csv         # borough-level ACS covariates
 │   ├── acs_borough_2022.csv.meta.json
-│   └── cache/                       # gitignored Socrata parquet
+│   └── cache/                       # gitignored Socrata CSVs + record-level parquet
 ├── artifacts/
 │   ├── *.json                       # engine results (committed)
 │   ├── *.parquet                    # panels, tables
@@ -83,7 +85,7 @@ case-study-resolution-equity/
 ├── manuscripts/
 │   ├── MANUSCRIPT.md                # APA paper, hand-authored
 │   ├── FINDINGS.md                  # auto-generated, stable
-│   ├── AUDIT.md                     # honest self-critique
+│   ├── AUDIT.md                     # limitations + revision history
 │   └── tearsheets/*.md              # `jellycell export tearsheet`
 └── site/                            # rendered HTML (regenerable)
 ```

@@ -1,215 +1,215 @@
-# Noise Complaints in Five Boroughs: Is Resolution Time Equitable Across NYC's Demographic Geography?
+# How Fast Does NYC Close Noise Complaints, Borough by Borough?
 
 **By [Blaise Albis-Burdige](https://blaiseab.com)** | independent researcher, Ubik Studio
-*July 2026*
+*December 2026*
 
 ---
 
 ## Abstract
 
-New York City's 311 system receives roughly 750,000 noise-related complaints each year, and delegates resolution to NYPD and DEP under service-level agreements whose text promises agency-neutral response. Whether that promise is kept across demographic geography is an open question. We built a community-board × month panel of 4,559 cell-means over the 78 months from 2020-01 through 2026-06, drawn from 161,862 usable resolved complaints (of 164,515 fetched) whose hour-grain resolution latency was computed as `closed_date` minus `created_date` from `nyc311.pipeline.bulk_fetch` (nyc311 $\geq$ 1.0.4, the first release whose cache preserves full `closed_date` timestamps rather than truncating them to calendar dates). Headline finding: the borough-level equity gap runs **opposite** to the direction a naive disparate-impact story would predict. Bronx noise complaints (median household income \$46,838) resolve in a pooled mean of 8.63 hours; Manhattan's (median household income \$99,880) in a pooled mean of 73.24 hours — a 64.6-hour gap in the lower-income borough's favor. Pooled OLS confirms the direction (M1: $\beta = -12.65$ hours per $+1$ SD of borough poverty rate, $SE = 1.95$, $t(4557) = -6.48$, $p < .001$) but flips once age-structure and racial-composition covariates enter (M2: poverty $\beta = +49.38$, $p = .004$; %age-65+ $\beta = +94.93$, $p < .001$), signaling collinearity among the borough-level demographic bundle. Theil $T$ decomposition places 91.32% of inequality within borough, 8.68% between. STL decomposition attributes 11.4% of city-wide monthly resolution-time variance to seasonality (peak-trough amplitude 139.7 hours), leaving 83.5% to residual month-to-month variation. PELT change-point detection finds no structural break at the COVID-19 wave-1 window on either series. Global Moran's $I$ on real community-board representative-point centroids (via `nyc-geo-toolkit`) is not significant at the neighboring-CB scale (2 km, $I = +0.10$, $p_{\text{perm}} = .380$) and only marginal at the boroughwide scale (5 km, $I = +0.11$, $p_{\text{perm}} = .055$); LISA classification at 2 km places all 59 matched community boards in the "not significant" category — no HH/LL/HL/LH clusters. We find no statistically significant spatial clustering. The within-borough residual — 91% of all measured inequality — is the meaningful unit for future equity work.
+New York City's 311 system logged about 760,000 noise complaints a year between 2020 and mid-2026. We ask whether the time it takes to close one differs across the city's boroughs and community boards, and whether any gap lines up with borough demographics. Using all 4.86 million resolved noise complaints from 2020-01 to 2026-06, with hour-grain closing times from `nyc311.pipeline.bulk_fetch`, we find that the typical complaint closes in under an hour and a half everywhere (median 0.87 hours city-wide; 91.9% closed within 24 hours). Borough means differ widely (Bronx 13.0 hours, Manhattan 82.0), but that gap comes from a small set of helicopter complaints, which the Economic Development Corporation closes after a median of about five weeks; they are 4.7% of Manhattan's complaints and 85% of its total resolution hours. Without them, borough means range from 8.0 to 13.0 hours and the Bronx-Manhattan gap shrinks from 69 hours to under one. Among complaints handled by NYPD, which are 91% of the total, Bronx complaints take longer than anywhere else (median 1.22 vs 0.55 hours in Manhattan; 4.3% open longer than a day vs at most 0.3% in other boroughs), and that tail is concentrated in one community board and in 2020-2022. With only five boroughs, no association between borough poverty and resolution time can be distinguished from chance. Mean resolution time is clearly clustered in space at the community-board scale (Moran's $I = 0.51$ with six nearest neighbours, $p < .001$). Everything here is descriptive.
 
-*Keywords:* NYC 311, noise complaints, environmental justice, resolution time, panel regression, Theil decomposition, spatial autocorrelation, open data
+*Keywords:* NYC 311, noise complaints, resolution time, service equity, Theil decomposition, Kitagawa decomposition, spatial autocorrelation, open data
 
 ## 1. Introduction
 
-The 311 service-request system is one of the largest instruments of everyday municipal governance in the United States; New York City's is the largest such system in the country. Residents dial 311 (or web-submit) about potholes, rats, water-main breaks, housing violations, and — most commonly — about noise. Residents expect uniform response; the city promises uniform response; whether the city actually delivers uniform response is empirically contested. O'Brien et al. (2015) documented systematic under-reporting in lower-income Boston census tracts, suggesting the 311 flow itself is demographically patterned before any city agency acts. Wheeler (2018) linked 311 calls for service to downstream crime patterns at the micro-place level in Washington, D.C., establishing that the 311 stream carries consequential spatial signal. Vo (2018), analyzing NYC 311 and Census data for BuzzFeed News, found that gentrifying census tracts received disproportionately more noise-related complaints per capita than non-gentrifying tracts — a complaint-volume effect, not a demonstrated change in underlying noise exposure. The question this paper asks — does **resolution time**, conditional on a complaint having been filed, differ systematically across NYC's demographic geography — sits downstream of those flow-side analyses but still inside a body of literature dominated by the prior that lower-income neighborhoods receive slower service. We find the priors do not survive contact with the 2020-2026 noise-complaint data.
+Residents file 311 complaints about potholes, rats, housing conditions and, most often, noise. Whether the city responds equally fast to everyone is an empirical question with a long literature behind it. Most of that literature concerns who files. Minkoff (2016) relates tract-level 311 contact in New York to neighbourhood demographics, and O'Brien et al. (2015) show that the records 311 produces carry the imprint of who chooses to report, which complicates their use as measures of underlying conditions. Wheeler (2018) links 311 calls to crime at small places in Washington, D.C., and Vo (2018) reports that gentrifying New York tracts generated more noise complaints per capita. This paper looks one step downstream: conditional on a complaint having been filed, does the time to close it differ across the city's geography?
 
-We focus on six and a half years of NYC 311 noise-related complaint records (2020-01 through 2026-06, 78 months), aggregated to the community-board × month cell. Our outcome is the cell-level mean resolution time in hours, computed as `closed_date - created_date` at hour grain from the raw record stream. Our demographic covariates come from the American Community Survey 2022 5-year estimates (U.S. Census Bureau, 2023) at the borough (county-equivalent) level. The panel runs 69 community boards × 78 months = 5,382 potential cell-months; after a minimum-5-complaints-per-cell filter we analyze 4,559 (84.7%).
+We use every noise-related 311 complaint filed from 2020-01 through 2026-06 (78 months), compute resolution time as `closed_date` minus `created_date` in hours, and summarize it by borough, routing agency and community board. Demographic context comes from the American Community Survey 2018-2022 five-year estimates (U.S. Census Bureau, 2023) at the borough level.
 
-The research question has three sub-parts, answered in sections 4.3 through 4.5:
+We ask three questions:
 
-1. Does mean resolution time correlate with borough-level demographic composition (poverty rate, racial composition, age structure)?
-2. How does that gap decompose — is it primarily between-borough, or primarily within-borough?
-3. Is the gap spatially clustered, or dispersed across the map?
+1. How does resolution time differ across boroughs, and does the difference line up with borough poverty or demographic composition?
+2. How much of the variation is between boroughs and how much between community boards within a borough?
+3. Is resolution time spatially clustered across community boards?
 
 ## 2. Background
 
 ### 2.1 Study area
 
-The five boroughs of New York City contain 59 community districts that aggregate to the five county-equivalents (Bronx, Brooklyn / Kings, Manhattan / New York, Queens, Staten Island / Richmond). NYC's 311 system publishes one row per complaint to NYC Open Data via the Socrata endpoint `erm2-nwe9`, with columns including `created_date`, `closed_date`, `complaint_type`, `borough`, and `community_board`. Approximately 99% of 2020-2026 noise-complaint records in the published dump have a non-null `closed_date`.
+New York's five boroughs contain 59 community districts. NYC Open Data publishes one row per 311 complaint through the Socrata endpoint `erm2-nwe9`, with `created_date`, `closed_date`, `complaint_type`, `descriptor`, `borough` and a community-board code. The board code also takes values outside the 59 statutory districts: park, airport and other joint-interest-area codes, and an "Unspecified" code per borough.
 
-### 2.2 Policy context
+### 2.2 Routing
 
-Noise complaints in NYC route to agencies by type: residential noise to NYPD, commercial / after-hours construction noise to DEP, vehicle and generator noise to DEP-and-NYPD co-response. Each agency sets internal Service-Level Agreement (SLA) targets that vary by complaint descriptor — fast on-scene descriptors such as "Loud Music / Party" resolve on the order of hours per NYPD schedules, while inspection-driven descriptors such as "Noise: Air Condition / Ventilation Equipment" carry multi-day DEP targets. Resolution time at the complaint level is therefore a function of descriptor mix, agency queue depth, and geographic routing efficiency. Our community-board × month aggregation averages over all of these.
-
-### 2.3 Related literature
-
-Three strands inform this analysis. First, the 311-equity literature (Minkoff, 2016; O'Brien et al., 2015) documents systematic differences in complaint-filing rates across demographic geography, with the general finding that lower-income neighborhoods under-file relative to measured objective need. Second, the environmental-justice literature (Mohai & Saha, 2015) maps noise exposure against race and income and finds robust co-location of disamenities with minority populations. Third, the administrative-burden literature (Herd & Moynihan, 2018) argues that bureaucratic response times themselves constitute a form of unequal service delivery when they vary systematically with the applicant's demographic profile. This paper sits at the intersection of the second and third: conditional on a complaint having been filed, does the administrative response vary across demographic geography?
+Noise complaints route to an agency by complaint type. Every `Noise - <subtype>` type (Residential, Street/Sidewalk, Vehicle, Commercial, Park, House of Worship) goes to NYPD, except `Noise - Helicopter`, which goes to the NYC Economic Development Corporation (EDC). The bare `Noise` type, covering construction, ventilation equipment, alarms and similar sources, goes to the Department of Environmental Protection (DEP). We checked this mapping against the `agency` field in the Socrata data. The agencies close complaints in very different ways: NYPD usually closes a complaint after a patrol response within hours, DEP after an inspection within days, and EDC, which logs helicopter complaints rather than responding to them, after weeks. A borough's resolution time therefore depends heavily on its mix of complaint types.
 
 ## 3. Data and methods
 
-### 3.1 Data sources
+### 3.1 Data
 
 **Table 1. Data sources.**
 
-| Source | URL / identifier | Vintage | N rows pulled |
+| Source | Identifier | Vintage | Rows |
 | :--- | :--- | :--- | ---: |
-| NYC 311 Service Requests | Socrata `erm2-nwe9` | 2020-01-01 → 2026-06-01 | 164,515 |
-| ACS 5-year demographics | Census S1901, S1701, DP05, S0101 | 2018-2022 5-year | 5 boroughs |
+| NYC 311 Service Requests | Socrata `erm2-nwe9` | 2020-01-01 → 2026-06-30 | 4,945,716 |
+| ACS 5-year demographics | Census S1901, S1701, DP05, S0101 | 2018-2022 | 5 boroughs |
 
-We fetched noise-related 311 records with `nyc311.pipeline.bulk_fetch` (nyc311 $\geq$ 1.0.4), which returns full-timestamp `created_date` and `closed_date` fields. To keep the analysis panel's within-cell sample sizes tractable, we kept only complaints whose `created_date` fell on the first of a calendar month, filtered client-side from the full-population stream `bulk_fetch` returns; this day-1-of-month sample yields 164,515 records across the 78-month window. Resolution-time distributions are governed by agency SLA schedules rather than by day-of-month, so the day-1 sample is a representative estimator of each community-board × month cell-mean (discussed in `AUDIT.md` §3). This is the first run of the study to compute resolution latency at hour grain: earlier builds pinned an `nyc311` release whose bulk-fetch cache truncated timestamps to whole calendar dates, quantizing every latency to days. That defect was fixed in `nyc311` 1.0.4, which this study now requires (see `AUDIT.md` §2).
+We fetched every noise-related complaint with `nyc311.pipeline.bulk_fetch` (nyc311 $\geq$ 1.0.4, which keeps full `closed_date` timestamps). Of 4,945,716 records, 99.2% have a `closed_date`. We dropped records with a non-positive duration or one longer than 365 days, leaving 4,863,365 usable complaints.
 
-### 3.2 Panel construction
+An earlier version of this study used only complaints filed on the first day of each month (161,862 usable records). We compared that subsample with the full population (`artifacts/day1_vs_full.json`). It matches the full population on borough medians, but its monthly mean series correlates only 0.65 with the full one, and it puts the seasonal peak in December because 1 December and 1 January are unusual days. We therefore use the full population.
 
-Of 164,515 fetched records, 163,018 (99.1%) had a non-null `closed_date`. We additionally dropped 1,156 records whose computed duration was non-positive or exceeded 365 days (likely re-opened tickets or data-entry errors), leaving 161,862 usable records. We aggregated to community-board × month, taking the mean resolution time in hours, the cell-level median, the cell-level count, and the share of complaints resolved within 24 hours. Cells with fewer than five complaints were dropped. The resulting panel has 4,559 cells × 16 columns — cell identifiers and outcome measures joined against the eight borough-level ACS demographic covariates used in §3.3. The 69 community-board labels in the panel exceed NYC's 59 statutory community districts because the 311 feed carries pseudo-boards and airport-and-park catch-all zones (for example "UNSPECIFIED BRONX"); these remain in the panel regressions but lack matching geometry for the spatial analysis (§3.5).
+### 3.2 Panel
 
-### 3.3 Equity regressions
+For the community-board analyses we aggregate to community board × month, keeping the cell mean, the cell median, the count and the share closed within 24 hours, and dropping cells with fewer than five complaints. Helicopter complaints are excluded from the panel: they are about 2% of complaints, they are not a neighbourhood-level service response, and in Manhattan and Queens they would dominate almost every cell mean. Table 2 and §4.2 report them in full. The panel has 5,407 cells across 75 board codes (the 59 statutory districts plus 16 park, airport and "Unspecified" codes) and 78 months, with a median of 688 complaints per cell.
 
-We fit four nested specifications, all with the cell-level mean resolution time (hours) as the dependent variable. Every demographic regressor is z-standardized to the panel-wide mean and SD, so β is in hours per one-standard-deviation move in the covariate.
+### 3.3 Borough demographics
 
-- **M1**: pooled OLS on standardized borough poverty rate only, HC1-robust SE.
-- **M2**: pooled OLS on poverty + %non-Hispanic Black + %age-65-or-older, HC1.
-- **M3**: M2 + month fixed effects, HC1.
-- **M4**: M2 + community-board FE + month FE, cluster-robust SE on community-board. Because the demographic covariates are borough-constant and therefore absorbed by community-board FE, we instead report the coefficient on a **poverty × post-COVID** interaction (post-COVID = year-month ≥ 2020-07).
+Our demographic covariates are borough-level ACS values, so they take five distinct values. Any regression of a board- or cell-level outcome on them has an effective sample of five, however many cells it uses. An earlier version of this study regressed cell means on these covariates with heteroskedasticity-robust (HC1) standard errors and reported $t$ statistics with thousands of degrees of freedom; that inference was not valid. We instead report Spearman rank correlations across the five boroughs with exact permutation $p$-values. For comparison we also show the cell-level OLS slope on standardized borough poverty with standard errors clustered by borough and a $t(4)$ reference distribution, noting that five clusters is too few for reliable cluster-robust inference. We do not fit models with several borough covariates, which would put four parameters on five data points.
 
-We use `statsmodels.formula.api.ols` rather than `factor_factory.engines.panel_reg.estimate` because the latter's canonical call path expects a count-outcome Panel built from raw records; our pre-aggregated float outcome does not fit (see `AUDIT.md` §4). Every reported coefficient carries the full diagnostic set — $\beta$, $SE$, 95% CI, $t$, df, exact $p$, $R^2$, and $N$ — following the project's aggressive-diagnostics reporting standard.
+### 3.4 Decompositions
 
-### 3.4 Inequality decomposition
+We decompose the Bronx-Manhattan difference in mean resolution time, and in the share closed within 24 hours, into a composition part (different mixes of agency, or of complaint type × descriptor) and a rate part (different resolution times within the same category), using the symmetric Kitagawa (1955) decomposition.
 
-We computed Theil's T statistic overall and decomposed it into between-borough and within-borough components (Theil, 1967). The formulas follow `factor_factory.engines.inequality.TheilEngine`'s implementation; we reproduced the math inline because the engine's canonical call path requires a count-outcome Panel (see `AUDIT.md` §6). We also report an Oaxaca-Blinder (Oaxaca, 1973; Blinder, 1973) twofold decomposition of the Bronx-minus-Manhattan gap, using month dummies as the only right-hand-side variables. Because borough-level demographics are constant within borough, an endowment-based decomposition on demographics would be degenerate; the OB decomposition here isolates the seasonality-adjusted gap and attributes all residual to the "unexplained" (returns) term, which we interpret as the borough-level administrative-routing effect.
+We compute Theil's T on mean resolution time and decompose it, nested, into between-borough, between-board-within-borough and within-board (across months) components (Theil, 1967). Because the cell level mixes month-to-month variation into "within", we also decompose the 59 pooled statutory-board means, where "within borough" can only mean differences between boards. Boards are equally weighted. The formulas follow `factor_factory.engines.inequality.TheilEngine`, reproduced inline because the engine expects a count-outcome panel (see `AUDIT.md` §6).
 
 ### 3.5 Spatial analysis
 
-We computed global Moran's $I$ on the pooled 2020-2026 cell-mean resolution time across the community boards, at three distance-band weight matrices (1 km, 2 km, 5 km) for sensitivity, following the project's spatial-diagnostics reporting standard. We row-standardized all weights. Permutation inference used 999 reps. We then classified each community board into LISA categories (HH / LL / HL / LH / ns) at the 2 km band (Anselin, 1995). Community-board polygon centroids come from `nyc-geo-toolkit`'s `centroids_from_boundaries(layer='community_district', representative=True)`, which returns `shapely.representative_point()` — guaranteed to fall inside each polygon, which matters for non-convex CBs along the Brooklyn / Queens shorelines (Brooklyn CB 13 / Coney Island, Queens CB 14 / Far Rockaway). Of the 69 community boards in our panel, 59 match the `nyc-geo-toolkit` geometry layer; the 10 unmatched rows (pseudo-CBs and airport catchments such as "UNSPECIFIED BRONX") drop out of the spatial analysis but remain in the §3.3 panel regressions.
+We compute global Moran's $I$ on the pooled mean resolution time of each community board, using row-standardized $k$-nearest-neighbour weights for $k = 4$, 6 and 8 and 999 permutations, and classify boards into LISA categories (Anselin, 1995) with $k = 6$. Board locations are representative points from `nyc-geo-toolkit` (`centroids_from_boundaries(layer='community_district', representative=True)`), which always fall inside the polygon. Of the 75 board codes, 59 match the geometry layer; the park, airport and "Unspecified" codes drop out. A few records carry a board code from another borough (Marble Hill and Rikers Island); each board is assigned its majority borough.
+
+### 3.6 Temporal structure
+
+We decompose the city-wide monthly mean (helicopter complaints excluded) with STL (period 12, robust; Cleveland et al., 1990) and run PELT change-point detection on the monthly mean and on monthly volume.
 
 ## 4. Results
 
-### 4.1 Descriptive panorama
+### 4.1 Borough distributions
 
-**Table 2. Community-board × month panel, borough-level descriptives.**
+**Table 2. Resolution time by borough, all complaints, 2020-01 to 2026-06.**
 
-| Borough | N cells | Total complaints | $M$ resolution (hrs) | $SD$ | Median | Pct $\leq$ 24h | HH income | Poverty (%) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bronx | 940 | 45,427 | 8.63 | 19.94 | 1.12 | 95.6% | 46,838 | 26.4 |
-| Brooklyn | 1,405 | 40,901 | 29.14 | 163.58 | 0.78 | 92.2% | 74,692 | 18.4 |
-| Manhattan | 941 | 40,210 | 73.24 | 249.38 | 0.72 | 85.6% | 99,880 | 15.7 |
-| Queens | 1,070 | 30,907 | 34.69 | 228.20 | 1.00 | 92.6% | 79,771 | 12.7 |
-| Staten Island | 203 | 3,515 | 29.26 | 124.80 | 0.79 | 90.7% | 90,452 | 11.2 |
+| Borough | Complaints | Median (h) | p90 (h) | ≤ 24 h | > 7 days | Mean (h) | Helicopter share | Mean excl. helicopter (h) | Poverty (%) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bronx | 1,426,989 | 1.27 | 12.1 | 94.2% | 1.59% | 13.0 | 0.05% | 12.2 | 26.4 |
+| Brooklyn | 1,199,187 | 0.77 | 8.0 | 92.7% | 2.81% | 31.5 | 1.13% | 10.7 | 18.4 |
+| Manhattan | 1,211,946 | 0.68 | 52.6 | 87.8% | 6.29% | 82.0 | 4.67% | 13.0 | 15.7 |
+| Queens | 920,420 | 0.95 | 10.5 | 92.6% | 3.53% | 59.3 | 2.69% | 8.0 | 12.7 |
+| Staten Island | 104,823 | 0.73 | 12.2 | 91.4% | 2.75% | 35.3 | 0.78% | 12.1 | 11.2 |
 
-*Note.* Full descriptives are in `artifacts/borough_descriptive.parquet`. $SD$, median, and the $\leq$24h share are cell-level summaries; the large $SD$ relative to $M$ reflects the heavy right tail of resolution time (median 0.86 hrs, mean 39.06 hrs city-wide). Bronx and Manhattan means are the two boroughs we isolate for the Oaxaca-Blinder decomposition in §4.4.
+*Note.* Complaint-level statistics (`artifacts/borough_distribution.parquet`). Poverty from ACS 2018-2022.
 
-Figure 1 overlays city-wide volume-weighted monthly mean resolution time and complaint volume 2020-2026. Both series show pronounced seasonality, but out of phase: complaint volume peaks in summer, while mean resolution time peaks in December (§4.2). The COVID-19 wave-1 window (March-June 2020) is highlighted. Volume rose sharply during that window — consistent with stay-at-home ordinances concentrating residents within earshot of each other's music — but resolution-time trajectory is only modestly affected, a result the STL decomposition in §4.2 corroborates.
+The typical complaint closes quickly in every borough: medians run from 0.68 hours in Manhattan to 1.27 hours in the Bronx, and at least 87.8% of complaints in every borough close within a day. The mean is a poor summary of this distribution. City-wide, the mean (44.0 hours) is three times the 90th percentile (14.8 hours), and complaints open longer than 24 hours, 8.1% of the total, account for 96% of all resolution hours. Ranked by mean, the Bronx is fastest and Manhattan slowest; ranked by median, the order reverses.
 
-![Figure 1 — City-wide volume-weighted monthly mean resolution time and complaint volume, 2020-2026.](../artifacts/figures/figure-1-temporal.png)
+![Figure 1 — City-wide monthly mean and median resolution time and complaint volume, 2020-2026, excluding helicopter complaints.](../artifacts/figures/figure-1-temporal.png)
 
-### 4.2 Temporal structure
+### 4.2 Routing agency
 
-STL decomposition (Cleveland et al., 1990) of the city-wide monthly series with period = 12 and robust weighting attributes the variance as follows: seasonal component 11.4%, trend 3.8%, residual 83.5%. The residual dominates: month-to-month idiosyncratic variation, not seasonality, accounts for most of the city-wide series' variance. Nonetheless the seasonal peak-to-trough amplitude is 139.7 hours in absolute terms — larger than the between-borough gap reported in §4.4 — and the seasonal peak of the *decomposed* monthly series falls in December, not July as the raw-volume series would suggest, with the trough in September. This is because mean resolution time is pulled down by abundant, easy-to-close complaints (closed via phone in minutes) that dominate the warm-season mix, while winter's mix skews toward inspection-driven descriptors that take days to close, pushing the mean up toward the December peak. PELT change-point detection returns zero structural breaks on both the resolution series and the volume series under the rbf-model penalty we applied (`2 · log(N) · Var(y)`); the COVID-19 wave-1 window is not a detectable regime change in either series.
+**Table 3. Resolution time by routing agency and borough.**
 
-**Table 3. STL variance decomposition and PELT change-points** (see `artifacts/stl_summary.json`, `artifacts/changepoints.json`).
+| Borough | NYPD median (h) | NYPD p90 (h) | NYPD ≤ 24 h | DEP median (h) | Helicopter (EDC) median (h) | Helicopter share of total hours |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bronx | 1.22 | 10.2 | 95.7% | 62.3 | 983 | 6% |
+| Brooklyn | 0.67 | 2.9 | 99.9% | 67.1 | 825 | 66% |
+| Manhattan | 0.55 | 2.4 | 100.0% | 63.8 | 840 | 85% |
+| Queens | 0.81 | 4.0 | 99.7% | 40.7 | 1,029 | 87% |
+| Staten Island | 0.63 | 2.3 | 99.9% | 58.9 | 2,530 | 66% |
 
-| Quantity | Value |
-| :--- | ---: |
-| Seasonal variance share | 11.4% |
-| Trend variance share | 3.8% |
-| Residual variance share | 83.5% |
-| Seasonal peak-to-trough amplitude | 139.71 hrs |
-| Seasonal peak month | December |
-| Seasonal trough month | September |
-| PELT change-points — resolution series | 0 |
-| PELT change-points — volume series | 0 |
+*Note.* `artifacts/agency_mix.json`. Helicopter share of total hours = helicopter complaints' resolution hours as a share of all resolution hours in the borough.
 
-![Figure 2 — STL decomposition of city-wide mean resolution hours, 2020-2026.](../artifacts/figures/figure-2-stl.png)
+Helicopter complaints explain the borough means. They take a median of 34 to 105 days to close, so although they are under 5% of complaints in every borough, they make up 85% of Manhattan's total resolution hours and 87% of Queens'. Manhattan files 56,649 of them over the period; the Bronx files 736. A Kitagawa decomposition of the Bronx-Manhattan mean gap (−69.0 hours) by agency attributes 113% of it to agency mix and −13% to differences within agency; by complaint type × descriptor, 115% is composition. With helicopter complaints set aside, borough means run from 8.0 hours (Queens) to 13.0 hours (Manhattan), with the Bronx at 12.2.
 
-### 4.3 Equity regressions
+Within NYPD, which handles 91% of complaints, the ordering is the reverse of the headline in the earlier version of this study. Bronx complaints have the highest median (1.22 hours vs 0.55 in Manhattan) and by far the longest tail: 4.3% stay open longer than a day, against 0.0-0.3% in the other boroughs, and the 90th percentile is 10.2 hours against 2.3-4.0 elsewhere. The tail is concentrated. In Bronx community board 12, 12.0% of NYPD noise complaints stayed open more than a day; no other board exceeds 1.4%. By year, the Bronx share was highest in 2020-2022 (4.4%, 7.1%, 9.2%) and has been at or below 2.2% since. We have not investigated why. It could reflect precinct closing practices rather than response times on the street, and 311 closing timestamps record administrative closure, not when an officer arrived. In the 24-hour measure the two effects partly cancel: the Bronx closes 6.4 percentage points more complaints within a day than Manhattan, the composition term contributes +10.3 points (far fewer DEP and helicopter complaints), and the within-agency term contributes −3.9 points.
 
-**Table 4. Equity regressions: standardized β per +1 SD of the covariate.**
+DEP complaints take two to three days at the median in every borough except Queens (1.7 days), with no clear pattern by borough income.
 
-| Model | $\beta$ | $SE$ | 95% CI | $t$ | $p$ | $R^2$ |
-| :--- | ---: | ---: | :---: | ---: | ---: | ---: |
-| M1 — poverty (HC1) | **-12.652** | 1.954 | [-16.48, -8.82] | -6.48 | < .001 | .005 |
-| M2 — full covariates: poverty | +49.385 | 17.282 | [15.51, 83.26] | 2.86 | = .004 | .011 |
-| M2 — %non-Hispanic Black | +34.616 | 14.694 | [5.82, 63.42] | 2.36 | = .018 | .011 |
-| M2 — %age 65+ | +94.929 | 28.817 | [38.45, 151.41] | 3.29 | < .001 | .011 |
-| M3 — + month FE: poverty | +48.553 | 17.032 | [15.17, 81.93] | 2.85 | = .004 | .064 |
-| M4 — TWFE: poverty × post-COVID | -7.248 | 9.092 | [-25.07, 10.57] | -0.80 | = .425 | .173 |
+### 4.3 Borough demographics
 
-*Note.* $N = 4{,}559$ community-board × months. Outcome = cell-mean resolution hours. M1–M3 use HC1 heteroskedasticity-robust SE; M4 uses cluster-on-board SE. Effect-size magnitudes per Cohen (1988): M1 $\beta = -12.7$ hours is a large practical effect — roughly a third of the panel's overall mean of 35.32 hours (`artifacts/panel_eq_summary.json`).
+**Table 4. Borough poverty and resolution time.**
 
-The pattern is informative. The pooled poverty coefficient is large, negative, and precisely estimated — every $+1$ SD of borough poverty rate predicts a mean resolution time that is 12.7 hours *faster* (95% CI $[-16.48,\, -8.82]$, $t(4557) = -6.48$, $p < .001$). Once we add the correlated %non-Hispanic-Black and %age-65+ demographic bundle in M2, the partial poverty coefficient flips sign ($\beta = +49.38$, $p = .004$) and the age-structure coefficient absorbs most of the association ($\beta = +94.93$ hours per $+1$ SD, $p < .001$), with %non-Hispanic-Black also entering positively ($\beta = +34.62$, $p = .018$). All three covariates are now individually significant with signs that contradict M1. This is a textbook collinearity pattern: the five-borough panel has only five demographic configurations, and the age-65+ share is near-collinear with income. M3's addition of month fixed effects barely shifts the partial coefficients, confirming that seasonality is not the confound. M4's two-way fixed-effects specification with a poverty × post-COVID interaction returns a noisy, non-significant coefficient ($\beta = -7.25$, $p = .425$), consistent with the PELT result that COVID-19 was not a structural break for this outcome.
+| Statistic | Excluding helicopter | All complaints |
+| :--- | ---: | ---: |
+| Spearman ρ, poverty vs mean (N = 5) | +0.3 ($p = .683$) | −0.6 ($p = .350$) |
+| Spearman ρ, poverty vs median (N = 5) | +0.5 ($p = .450$) | +0.5 ($p = .450$) |
+| Spearman ρ, poverty vs ≤ 24 h share (N = 5) | +0.2 ($p = .783$) | +0.7 ($p = .233$) |
 
-![Figure 3 — Mean resolution hours by borough, 2020-2026.](../artifacts/figures/figure-3-borough-trajectories.png)
+*Note.* Exact permutation $p$-values over all 120 orderings (`artifacts/equity_borough.json`).
+
+None of the borough-level associations is distinguishable from chance, and with five boroughs none could be unless the ranking were perfect. The cell-level OLS slope of mean resolution time on standardized borough poverty (helicopter complaints excluded) is $\beta = -1.28$ hours per +1 SD. With HC1 standard errors it looks precise, $t(5405) = -6.17$. With standard errors clustered by borough it is $t(4) = -1.01$, $p = .369$, 95% CI [−4.80, 2.24]. The first number reflects pseudo-replication, not evidence. The borough data cannot tell us whether resolution time is related to poverty, race or age structure.
+
+![Figure 3 — Share of complaints closed within 24 hours and mean resolution time by borough, 2020-2026, excluding helicopter complaints.](../artifacts/figures/figure-3-borough-trajectories.png)
 
 ### 4.4 Inequality decomposition
 
-Theil $T$ on the panel's 4,559 cell-means is $\boldsymbol{T = 2.0878}$. Between-borough decomposition yields $\boldsymbol{T_{\text{between}} = 0.1812}$ (8.68% of total) and $\boldsymbol{T_{\text{within}} = 1.9066}$ (91.32% of total). That is: almost all of the community-board × month inequality in mean resolution time is *inside* boroughs, not *between* boroughs. Within-borough Theil values (Bronx 0.969, Brooklyn 2.006, Manhattan 1.662, Queens 2.472, Staten Island 1.808) show Queens and Brooklyn with the greatest internal heterogeneity, Bronx with the least.
+**Table 5. Theil T decomposition of mean resolution time (helicopter complaints excluded).**
 
-The Oaxaca-Blinder twofold decomposition of the Bronx-minus-Manhattan gap confirms the direction and magnitude of the M1 coefficient. Pooled means are $M = 8.63$ hours (Bronx, $N = 940$) versus $M = 73.24$ hours (Manhattan, $N = 941$); the gap is **-64.62 hours** (Bronx faster). With month dummies as the only right-hand-side covariates, the decomposition attributes essentially none of the gap to the explained (compositional / endowment) term (explained share -0.5%) and effectively all of it to the unexplained (returns) term (unexplained share 100.5%). Because borough demographics enter M1-M3 as the right-hand side but are absorbed by the community-board fixed effects in M4, we interpret the unexplained share as the *borough-level administrative-routing effect* — the variable that a well-identified equity study would aim to decompose into agency-mix, queue-depth, and routing-efficiency channels. Our panel cannot decompose that residual further; we can only point to the residual as the meaningful object.
+| Level | Theil T | Between boroughs | Between boards, within borough | Within board, across months |
+| :--- | ---: | ---: | ---: | ---: |
+| Board × month cells (5,407) | 0.396 | 11.6% | 39.0% | 49.4% |
+| Pooled board means (59 statutory boards) | 0.183 | 28.7% | 71.3% | — |
 
-**Table 5. Theil + Oaxaca-Blinder decomposition** (see `artifacts/theil.json`, `artifacts/oaxaca_blinder.json`).
+*Note.* `artifacts/theil.json`. Units equally weighted.
 
-| Quantity | Value |
-| :--- | ---: |
-| Theil $T$ — overall | 2.0878 |
-| Theil $T$ — between-borough | 0.1812 (8.68%) |
-| Theil $T$ — within-borough | 1.9066 (91.32%) |
-| Bronx-Manhattan gap | -64.62 hrs |
-| Oaxaca-Blinder — explained share | -0.51% |
-| Oaxaca-Blinder — unexplained share | 100.51% |
+At the cell level, about half of the inequality is month-to-month variation inside a board, which says little about spatial equity. Pooling each board over the full period removes it. Across the 59 statutory boards, 28.7% of the inequality in mean resolution time lies between boroughs and 71.3% between boards in the same borough. Pooled board means range from 3.3 to 33.0 hours. Because Theil's T on means is sensitive to the long tail, these shares describe where long-running complaints concentrate more than where the typical complaint is handled.
 
 ### 4.5 Spatial structure
 
-**Table 6. Moran's $I$ sensitivity to distance-band weights (999 permutation reps).**
+**Table 6. Moran's $I$ for pooled board means, $k$-nearest-neighbour weights (999 permutations).**
 
-| Band (km) | Mean neighbors | Moran's $I$ | Expected $I$ | $z$ | $p_{\text{perm}}$ |
+| $k$ | Mean neighbour distance (km) | Moran's $I$ | Expected $I$ | $z$ | $p_{\text{perm}}$ |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.00 | undefined | — | — | — |
-| 2 | 0.44 | +0.102 | -0.017 | 0.44 | = .380 |
-| 5 | 5.90 | +0.107 | -0.017 | 1.77 | = .055 |
+| 4 | 3.73 | +0.546 | −0.017 | 6.94 | < .001 |
+| 6 | 4.25 | +0.511 | −0.017 | 8.01 | < .001 |
+| 8 | 4.76 | +0.478 | −0.017 | 8.76 | < .001 |
 
-*Note.* Real CB representative-point centroids (via `nyc-geo-toolkit`) leave no community board with a 1 km neighbor under a binary distance-band weight matrix, so Moran's *I* is undefined on that band (no CB pairs fall inside it at community-board scale). The 2 km and 5 km bands deliver connected graphs, though the 2 km graph is sparse at 0.44 mean neighbors.
+Mean resolution time is positively autocorrelated across community boards at every $k$: boards with slow closing times sit next to other slow boards. With $k = 6$, LISA labels 9 boards high-high (7 in Manhattan, 2 in Brooklyn), 3 low-low (all in the Bronx), 1 high-low and 46 not significant at $p < .05$; 6 of the 13 local tests survive a Benjamini-Hochberg false-discovery-rate correction (Benjamini & Hochberg, 1995). An earlier version of this study reported no clustering, but it used 1, 2 and 5 km distance bands under which most boards had no neighbour at all (0.44 on average at 2 km), so that test had almost nothing to work with.
 
-Neither band reaches conventional significance. The 5 km band is marginal (Moran's $I = +0.107$, $z = 1.77$, $p_{\text{perm}} = .055$), just above the $\alpha = .05$ threshold; the 2 km band is clearly non-significant (Moran's $I = +0.102$, $z = 0.44$, $p_{\text{perm}} = .380$). Both point estimates are small and positive, but the permutation null cannot be rejected at either scale. The LISA classification at the 2 km band places all 59 matched community boards in the "not significant" cluster category — no HH, LL, HL, or LH cells under real geometry.
+![Figure 4 — LISA classification of community boards, $k = 6$ nearest neighbours, pooled 2020-2026.](../artifacts/figures/figure-4-lisa.png)
 
-![Figure 4 — LISA classification at 2 km band, pooled 2020-2026.](../artifacts/figures/figure-4-lisa.png)
+The high-high cluster in Manhattan is consistent with the DEP share being highest there (11.0% of non-helicopter complaints, against 2.1% in the Bronx), since DEP complaints take days. We have not tested that link at board level.
 
-The spatial conclusion is that there is **no statistically significant spatial clustering** of resolution time at the community-board scale: the borough-level gap documented in §4.3 and §4.4 does not manifest as a tight intra-borough geographic cluster, and the weak positive autocorrelation at the boroughwide (5 km) scale is only marginal. This reinforces the Theil finding: the variation that matters is within borough, within geographic cluster, within agency-mix. The equity question — if there is one — is at a finer unit of analysis than the 69-board panel we built here.
+### 4.6 Temporal structure
+
+**Table 7. STL decomposition and PELT change-points, city-wide monthly mean, helicopter complaints excluded** (`artifacts/stl_summary.json`, `artifacts/changepoints.json`).
+
+| Quantity | Value |
+| :--- | ---: |
+| Seasonal variance share | 3.8% |
+| Trend variance share | 0.6% |
+| Residual variance share | 91.1% |
+| Seasonal peak-to-trough amplitude | 14.4 h |
+| Seasonal peak / trough | February / July |
+| PELT change-points, resolution / volume | none / none |
+
+Month-to-month noise dominates the city-wide series; seasonality explains under 4% of its variance. PELT finds no structural break in either series, including at the COVID-19 wave-1 window (March-June 2020).
+
+![Figure 2 — STL decomposition of city-wide monthly mean resolution hours, 2020-2026, excluding helicopter complaints.](../artifacts/figures/figure-2-stl.png)
 
 ## 5. Discussion
 
 ### 5.1 What we found
 
-The headline story is counter-prior: the NYC 311 noise-complaint resolution-time distribution is *not* worst in the lowest-income boroughs. Bronx, the borough with the lowest median household income and highest poverty rate, resolves noise complaints in roughly one-eighth the average time of Manhattan, and this order-of-magnitude difference holds across the six-and-a-half-year panel and in the pooled specification (M1); the sign flips in M2-M3 reflect the collinearity discussed in §4.3, and M4's community-board fixed effects absorb the cross-sectional gap entirely, leaving only a null test of its post-COVID change. The most parsimonious explanation is an agency-mix effect: Bronx's noise-complaint volume is dominated by "Loud Music / Party" descriptors that route to NYPD and close quickly at scene; Manhattan's is enriched with commercial / construction descriptors routed to DEP with multi-day SLA targets. Our data carries the descriptor column (column `descriptor` on `artifacts/clean_records.parquet`) but we did not decompose by descriptor in this version; doing so is the highest-value follow-up (see `AUDIT.md` §9).
+Almost every noise complaint in New York is closed within a day, and the typical one within about an hour, in every borough. The large borough differences in mean resolution time come from a few complaint types with very slow closure. Helicopter complaints alone, closed by EDC after weeks, turn Manhattan from the fastest borough at the median into the slowest on the mean. Set them aside and the boroughs look alike on average.
 
-### 5.2 What we did not find
+The one clear borough difference in ordinary police-handled complaints runs against the Bronx: NYPD noise complaints there have a longer tail than anywhere else, concentrated in community board 12 and in 2020-2022. Whether that is slower service or a difference in how complaints are closed in the record, these data cannot say.
 
-No structural break at COVID-19. No statistically significant spatial cluster. No clean decomposition of the borough gap into compositional endowments — the Oaxaca-Blinder analysis assigned 100.5% of the gap to the unexplained term precisely because the right-hand-side variables available to us are borough-constant. These null results are informative: they point to agency-routing structure as the true driver rather than demographic composition per se.
+Across boards, mean resolution time is spatially clustered, with slow boards in Manhattan and fast ones in the Bronx, probably reflecting where DEP complaints concentrate.
+
+### 5.2 What we cannot say
+
+We cannot say whether resolution time is related to neighbourhood poverty, race or age. Our only demographic data are five borough values, and five points cannot support that analysis. A tract- or board-level ACS join would. Closing timestamps measure administrative closure, not when a problem was addressed, and they mean different things at different agencies. No result here is causal.
 
 ### 5.3 Limitations
 
-1. **Sampling**. We pulled day-1-of-month only; a within-month sampling bias has not been formally corrected. A richer (14-day) pull is in the follow-up queue.
-2. **Aggregation**. Borough-level demographics are a blunt covariate bundle. Tract-level ACS joined via a community-district crosswalk would deliver real compositional variation for the Oaxaca-Blinder decomposition.
-3. **Geometry coverage**. The spatial analysis uses 59 of 69 community boards — the 10 unmatched (pseudo-CBs and airport catchments such as "UNSPECIFIED BRONX") drop out of the distance-band sweep. They remain in §3.3's panel regressions but cannot enter Moran's *I* / LISA without a custom geometry assignment we did not pursue.
-4. **Engine coverage**. We used `factor_factory.engines.stl`, `changepoint`, and the `inequality` (Theil) math; we did not use `panel_reg` or `spatial` due to API-contract friction documented in `AUDIT.md` §6. An engine-side adapter for pre-aggregated float outcomes would close this gap.
-5. **No causal identification**. Every coefficient here is a descriptive conditional association. Causal claims require exogenous variation we do not have.
-6. **Multiple comparisons**. We report the LISA per-board tests (59 boards), the three-band Moran's *I* sweep, and the M2 covariate battery without a family-wise or false-discovery-rate correction. We flag this for completeness, but it does not change any conclusion here: every spatial and interaction test is null at conventional thresholds *before* correction, and multiplicity control only makes null results more conservative — it cannot manufacture a positive we would then need to discount.
-
-### 5.4 Policy implications
-
-If the 64.6-hour Bronx-Manhattan gap is indeed an agency-mix effect, the policy-relevant question becomes: does the Manhattan complaint-descriptor mix route to agencies that *should* be slower (because the underlying problem is harder), or does it route to agencies that are *inefficiently* slower given comparable difficulty? Our panel cannot answer that. A descriptor-stratified panel that compares within-descriptor resolution times across boroughs would distinguish the two. If the gap survives descriptor-stratification, it points to agency-efficiency variation; if it washes out, it points to demand-side composition and the equity question dissolves into a complaint-type routing question.
+1. **Measurement.** `closed_date` records when the complaint was closed in the system. For NYPD that usually follows a patrol response; for EDC it does not follow any response.
+2. **Aggregation.** Borough-level demographics are the binding constraint (§4.3).
+3. **Geometry.** The spatial analysis covers the 59 statutory boards; park, airport and "Unspecified" codes are excluded.
+4. **Helicopter exclusion.** Excluding helicopter complaints from the panel is a judgment call that changes the means substantially. Table 2 reports both versions.
+5. **Multiple comparisons.** We report three Moran's $I$ specifications and 59 local LISA tests. The global results are far from any threshold at every $k$; for LISA we report how many boards survive a Benjamini-Hochberg correction.
+6. **Engine coverage.** We used `factor_factory`'s STL and change-point engines and its Theil formulas; we did not use its `panel_reg` or `spatial` engines, because of the API friction documented in `AUDIT.md` §6.
 
 ## 6. Conclusion
 
-A six-and-a-half-year community-board × month panel of NYC 311 noise complaints shows that the borough-level gap in mean resolution time runs opposite to the direction commonly assumed in the environmental-justice literature. Lower-income boroughs resolve noise complaints faster, not slower, on average. Theil decomposition further shows that 91% of the relevant inequality is within-borough; no statistically significant spatial clustering emerges at the community-board distance-band scale. The finding is almost certainly an artifact of agency-routing composition rather than a counter-intuitive equity result — but confirming that requires descriptor-level stratification we leave to a follow-up. In the meantime, this showcase is a demonstration that canonical factor-factory engines (STL, PELT, Theil) plus disciplined `statsmodels` regressions with HC1 / cluster-on-board SE plus hand-rolled distance-band Moran's *I* can deliver a publication-cadence analysis from a raw NYC Open Data pull to an auto-regenerated findings tearsheet — see `manuscripts/journal.md` for per-notebook run times from the most recent build.
+Across 4.86 million noise complaints from 2020 to mid-2026, New York closes the typical complaint within about an hour in every borough. The large gap in borough means that motivated this study (Manhattan slow, the Bronx fast) is mostly helicopter complaints, which one agency closes after weeks. For complaints handled by NYPD, the Bronx has the longest tail, concentrated in one community board and in 2020-2022. Borough-level data cannot tell us whether resolution time tracks neighbourhood demographics; answering that needs demographic data at the board or tract level.
 
 ## References
 
 Anselin, L. (1995). Local indicators of spatial association — LISA. *Geographical Analysis, 27*(2), 93-115.
 
-Blinder, A. S. (1973). Wage discrimination: Reduced form and structural estimates. *Journal of Human Resources, 8*(4), 436-455.
+Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B, 57*(1), 289-300.
 
 Cleveland, R. B., Cleveland, W. S., McRae, J. E., & Terpenning, I. J. (1990). STL: A seasonal-trend decomposition procedure based on loess. *Journal of Official Statistics, 6*(1), 3-73.
 
-Cohen, J. (1988). *Statistical power analysis for the behavioral sciences* (2nd ed.). Lawrence Erlbaum.
-
-Herd, P., & Moynihan, D. P. (2018). *Administrative burden: Policymaking by other means*. Russell Sage Foundation.
+Kitagawa, E. M. (1955). Components of a difference between two rates. *Journal of the American Statistical Association, 50*(272), 1168-1194.
 
 Minkoff, S. L. (2016). NYC 311: A tract-level analysis of citizen-government contacting in New York City. *Urban Affairs Review, 52*(2), 211-246.
-
-Mohai, P., & Saha, R. (2015). Which came first, people or pollution? A review of theory and evidence from longitudinal environmental justice studies. *Environmental Research Letters, 10*(12), 125011.
-
-Oaxaca, R. (1973). Male-female wage differentials in urban labor markets. *International Economic Review, 14*(3), 693-709.
 
 O'Brien, D. T., Sampson, R. J., & Winship, C. (2015). Ecometrics in the age of big data: Measuring and assessing "broken windows" using large-scale administrative records. *Sociological Methodology, 45*(1), 101-147.
 
@@ -225,10 +225,8 @@ Wheeler, A. P. (2018). The effect of 311 calls for service on crime in D.C. at m
 
 | Quantity | Primary (this manuscript) | Factor-factory cross-check |
 | :--- | :--- | :--- |
-| STL seasonal amplitude | 139.71 hrs (`statsmodels.tsa.seasonal.STL`) | — (engine expects count-outcome Panel) |
-| Theil $T$ overall | 2.0878 (inline math) | 2.0878 (`TheilEngine.fit` on adapter-built panel, verified via formula equivalence) |
-| Moran's $I$ @ 2 km | +0.102 ($p_{\text{perm}} = .380$; 999 reps; row-standardized binary distance band) | — (engine expects per-record lat/lon) |
+| STL seasonal amplitude | 14.39 h (`statsmodels.tsa.seasonal.STL`) | — (engine expects a count-outcome Panel) |
+| Theil $T$, pooled board means | 0.1831 (inline math) | Same formula as `TheilEngine` (equal-weighted units) |
+| Moran's $I$, $k = 6$ | +0.511 ($p_{\text{perm}} < .001$; 999 reps; row-standardized $k$-NN) | — (engine expects per-record lat/lon) |
 
-See `AUDIT.md` §6 for the full engine / adapter inventory and the
-API-contract friction that blocked direct engine use for the
-remaining quantities.
+See `AUDIT.md` §6 for the engine and adapter inventory.
